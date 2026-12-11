@@ -7,14 +7,13 @@
 <meta name="claude:search" content="Site planejador compartilhado da equipe de marketing, com calendário completo navegável por qualquer mês e ano, agendamento direto no dia escolhido e agenda filtrável por próximas, atrasadas e concluídas. Quem tem acesso de edição adiciona, edita, exclui e marca tarefas como concluídas, e as mudanças ficam salvas para todos. Inclui um comunicado editável com botão para copiar. Usa as cores da marca: laranja, amarelo, verde-água e azul sobre fundo branco.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
-<style id="css">
-/*@inline styles/app.css*/</style>
+<link rel="stylesheet" id="css" href="styles/app.css">
 </head>
 <body>
 <div id="app">
 <header class="band top">
   <div class="wrap">
-    <img class="logo" src="/*@inline-base64 assets/logo.png*/" alt="apice">
+    <img class="logo" src="assets/logo.png" alt="apice">
     <div>
       <h1>Planejador de marketing</h1>
       <p>Eventos, prazos e entregas da equipe de marketing da apice.</p>
@@ -128,8 +127,11 @@
 
 <div class="toast" id="toast" role="status"></div>
 </div>
-<script type="application/json" id="state">/*@inline data/estado-inicial.json*/</script>
-<script id="main">
-/*@inline scripts/app.js*/</script>
+<script type="application/json" id="state" data-src="data/estado-inicial.json"></script>
+<script data-dev>
+// Só na pré-visualização do src/: carrega os dados iniciais. O build remove este bloco.
+(()=>{const s=document.getElementById("state");try{const x=new XMLHttpRequest();x.open("GET",s.dataset.src,false);x.send();if(x.status<400)s.textContent=x.responseText}catch(e){console.warn("Dados iniciais não carregados: abra o src/index.html por um servidor local (ex.: Live Server).")}})();
+</script>
+<script id="main" src="scripts/app.js"></script>
 </body>
 </html>
