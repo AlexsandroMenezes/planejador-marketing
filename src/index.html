@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planejador de marketing</title>
+<meta name="claude:search" content="Site planejador compartilhado da equipe de marketing, com calendário completo navegável por qualquer mês e ano, agendamento direto no dia escolhido e agenda filtrável por próximas, atrasadas e concluídas. Quem tem acesso de edição adiciona, edita, exclui e marca tarefas como concluídas, e as mudanças ficam salvas para todos. Inclui um comunicado editável com botão para copiar. Usa as cores da marca: laranja, amarelo, verde-água e azul sobre fundo branco.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style id="css">
+/*@inline styles/app.css*/</style>
+</head>
+<body>
+<div id="app">
+<header class="band top">
+  <div class="wrap">
+    <img class="logo" src="/*@inline-base64 assets/logo.png*/" alt="apice">
+    <div>
+      <h1>Planejador de marketing</h1>
+      <p>Eventos, prazos e entregas da equipe de marketing da apice.</p>
+    </div>
+    <div class="nexts" id="next" aria-live="polite"></div>
+  </div>
+</header>
+<div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<section class="band" aria-label="Calendário">
+  <div class="wrap calwrap">
+    <div>
+      <div class="ctl">
+        <h2 id="mtitle"></h2>
+        <button class="btn nav" id="prev" type="button" aria-label="Mês anterior">‹</button>
+        <select id="msel" aria-label="Mês"></select>
+        <input id="ysel" type="number" min="1900" max="2999" aria-label="Ano">
+        <button class="btn nav" id="nextm" type="button" aria-label="Próximo mês">›</button>
+        <button class="btn" id="tday" type="button">Hoje</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div class="legend">
+        <span><i style="background:var(--pinebg);border:1px solid var(--pine)"></i>Evento</span>
+        <span><i style="background:var(--gold)"></i>Prazo de entrega</span>
+        <span><i style="background:var(--bluebg);border:1px solid var(--blue)"></i>Horário especial</span>
+        <span>Texto riscado: tarefa concluída</span>
+      </div>
+    </div>
+    <aside class="day" id="day" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" aria-labelledby="t-ag">
+  <div class="wrap">
+    <div class="bar">
+      <h2 id="t-ag">Agenda e tarefas</h2>
+      <button class="btn pri edit-only" id="add" type="button">Novo agendamento</button>
+    </div>
+    <p class="lead">Campos marcados como <span class="tbd">A definir</span> ainda precisam ser confirmados. <span id="mode" class="status"></span></p>
+    <div class="bar">
+      <div class="tabs" id="tabs" role="group" aria-label="Filtrar agenda"></div>
+      <input class="search" id="q" type="search" placeholder="Buscar por título, local ou responsável" aria-label="Buscar">
+    </div>
+    <div id="agenda"></div>
+  </div>
+</section>
+
+<section class="band com" id="comunicado" aria-labelledby="t-com">
+  <div class="wrap">
+    <div>
+      <h2 id="t-com">Comunicado de funcionamento especial</h2>
+      <p style="margin:8px 0 0;opacity:.92">Texto pronto para pacientes e familiares.</p>
+      <div class="meta" id="cmeta"></div>
+      <div class="btns">
+        <button class="btn" id="copy" type="button">Copiar texto</button>
+        <button class="btn edit-only" id="editc" type="button">Editar comunicado</button>
+      </div>
+    </div>
+    <article class="letter" id="letter"></article>
+  </div>
+</section>
+
+<footer class="band foot"><div class="wrap">As alterações ficam salvas no próprio site e aparecem para todas as pessoas com quem ele for compartilhado.</div></footer>
+
+<div class="ov" id="ov-ev" role="dialog" aria-modal="true" aria-labelledby="t-dlg">
+  <div class="dlg">
+    <h2 id="t-dlg">Agendamento</h2>
+    <form id="fev">
+      <label class="full">Título<input id="e-title" required maxlength="120"></label>
+      <label>Tipo<select id="e-kind"><option value="ev">Evento</option><option value="dl">Prazo de entrega</option><option value="sp">Horário especial</option></select></label>
+      <label>Data<input id="e-date" type="date" required></label>
+      <label>Horário<input id="e-time" placeholder="Ex.: 9h às 11h" maxlength="60"></label>
+      <label>Local<input id="e-place" maxlength="100"></label>
+      <label class="full">Responsável<input id="e-owner" maxlength="100"></label>
+      <label class="full">Observações<textarea id="e-note" maxlength="600"></textarea></label>
+      <div class="row">
+        <button class="btn del" type="button" id="e-del">Excluir</button>
+        <button class="btn" type="button" id="e-cancel">Cancelar</button>
+        <button class="btn pri" type="submit">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="ov" id="ov-c" role="dialog" aria-modal="true" aria-labelledby="t-dc">
+  <div class="dlg">
+    <h2 id="t-dc">Editar comunicado</h2>
+    <form id="fc">
+      <label class="full">Título<input id="c-title" required maxlength="120"></label>
+      <label>Prazo de entrega<input id="c-due" type="date"></label>
+      <label>Público<input id="c-aud" maxlength="80"></label>
+      <label class="full">Texto <span class="hint">Separe parágrafos com uma linha em branco. Use **texto** para destacar.</span><textarea id="c-body" style="min-height:240px"></textarea></label>
+      <div class="row">
+        <button class="btn" type="button" id="c-cancel">Cancelar</button>
+        <button class="btn pri" type="submit">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="ov" id="ov-del" role="dialog" aria-modal="true" aria-labelledby="t-dd">
+  <div class="dlg">
+    <h2 id="t-dd">Excluir este agendamento?</h2>
+    <p id="del-name"></p>
+    <div class="row" style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn" type="button" id="d-no">Cancelar</button>
+      <button class="btn pri" type="button" id="d-yes">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+</div>
+<script type="application/json" id="state">/*@inline data/estado-inicial.json*/</script>
+<script id="main">
+/*@inline scripts/app.js*/</script>
+</body>
+</html>

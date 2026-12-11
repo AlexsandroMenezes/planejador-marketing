@@ -1,0 +1,10 @@
+{
+  "name": "planejador-marketing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Planejador compartilhado da equipe de marketing da apice",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs"
+  }
+}
