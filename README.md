@@ -1,6 +1,6 @@
-# Planejador de marketing
+# Agenda Marketing
 
-Planejador compartilhado da equipe de marketing da **apice**: calendário navegável, agenda filtrável (próximas, atrasadas e concluídas) e comunicado editável com botão para copiar.
+Agenda compartilhada da equipe de marketing da **apice**: calendário navegável, com popup para ver as tarefas do dia e abrir mais de uma tarefa na mesma data, agenda de tarefas filtrável por data e por status (aberta, na fila, em andamento ou fechada), com solicitante e setor, e comunicado editável com botão para copiar.
 
 ## Estrutura
 
@@ -27,7 +27,7 @@ planejador-marketing/
 
 ## Como funciona o build
 
-O planejador salva alterações reconstruindo o próprio documento e publicando-o de novo. Por isso, a versão publicada precisa ser **um único arquivo** com CSS, JavaScript, logo e dados embutidos.
+A Agenda Marketing salva alterações reconstruindo o próprio documento e publicando-o de novo. Por isso, a versão publicada precisa ser **um único arquivo** com CSS, JavaScript, logo e dados embutidos.
 
 O `src/index.html` referencia os arquivos normalmente, para que a página possa ser visualizada durante a edição. O `tools/build.mjs` lê essas referências e embute o conteúdo de cada uma:
 
@@ -61,5 +61,13 @@ O resultado fica em `dist/planejador-marketing.html`.
 
 ## Cuidados
 
-- **Dados ao vivo:** depois de publicado, as alterações da equipe ficam no artefato, não em `src/data/estado-inicial.json`. Antes de republicar uma nova versão do código, atualize esse JSON com o estado atual para não perder agendamentos.
+- **Onde ficam os dados:**
+  - **Tarefas e chamados:** no banco compartilhado do artifact, coleção `tarefas`, um documento por tarefa. Republicar a página não apaga esses dados.
+  - **Comunicado:** embutido na própria página. Antes de republicar uma nova versão do código, atualize `src/data/estado-inicial.json` com o comunicado atual.
+  - **`estado-inicial.json`:** também serve de cópia de segurança das tarefas, usada na pré-visualização e quando o banco não responde.
+- **Permissões (definidas no compartilhamento do artifact):**
+  - **Editor ou dono:** administra tudo, inclusive status e comunicado.
+  - **Colaborador:** abre chamados e edita os que abriu.
+  - **Leitor ou comentarista:** só visualiza.
+- **Recursos declarados:** a página usa `db` (banco compartilhado) e `user` (identifica quem abre o chamado). Ao publicar uma versão que passe a usar um recurso novo, declare o recurso antes de publicar o código.
 - **IDs no HTML:** o script depende de `#app`, `#main`, `#state` e `style#css`. Não renomeie esses elementos.

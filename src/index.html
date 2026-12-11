@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Planejador de marketing</title>
-<meta name="claude:search" content="Site planejador compartilhado da equipe de marketing, com calendário completo navegável por qualquer mês e ano, agendamento direto no dia escolhido e agenda filtrável por próximas, atrasadas e concluídas. Quem tem acesso de edição adiciona, edita, exclui e marca tarefas como concluídas, e as mudanças ficam salvas para todos. Inclui um comunicado editável com botão para copiar. Usa as cores da marca: laranja, amarelo, verde-água e azul sobre fundo branco.">
+<title>Agenda Marketing</title>
+<meta name="claude:search" content="Agenda Marketing: site compartilhado da equipe de marketing, com calendário completo navegável por qualquer mês e ano. Um botão no topo abre a janela de chamado, para que colaboradores que não administram a agenda peçam atividades ao marketing com nome, descrição, data de vencimento, prioridade, etiqueta, setor e responsável, e editem os chamados que abriram. Ao clicar em uma data, abre um popup com as tarefas do dia e a opção de abrir mais uma tarefa na mesma data. Cada dia mostra quantas tarefas tem e a cor do status de cada uma e agenda de tarefas filtrável por data e por status: aberta, na fila, em andamento ou fechada. Administradores editam todas as tarefas e atualizam o status, e as mudanças ficam salvas para todos. Inclui a aba de comunicados, com o comunicado em destaque editável e botão para copiar. Usa as cores da marca: laranja, amarelo, verde-água e azul sobre fundo branco.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" id="css" href="styles/app.css">
@@ -13,49 +13,63 @@
 <div id="app">
 <header class="band top">
   <div class="wrap">
-    <img class="logo" src="assets/logo.png" alt="apice">
-    <div>
-      <h1>Planejador de marketing</h1>
-      <p>Eventos, prazos e entregas da equipe de marketing da apice.</p>
+    <div class="brand">
+      <img class="logo" src="assets/logo.png" alt="apice">
+      <h1>Agenda Marketing</h1>
     </div>
-    <div class="nexts" id="next" aria-live="polite"></div>
+    <p class="sub">Eventos, prazos e entregas da equipe de marketing da apice.</p>
   </div>
 </header>
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<nav class="secnav" aria-label="Seções da Agenda Marketing">
+  <div class="wrap"><a class="c1" href="#sec-cal">Calendário</a><a class="c2" href="#sec-ag">Agenda e tarefas</a><a class="c3" href="#comunicado">Comunicados</a></div>
+</nav>
 
-<section class="band" aria-label="Calendário">
+<section class="band" id="sec-cal" aria-label="Calendário">
   <div class="wrap calwrap">
     <div>
       <div class="ctl">
         <h2 id="mtitle"></h2>
-        <button class="btn nav" id="prev" type="button" aria-label="Mês anterior">‹</button>
-        <select id="msel" aria-label="Mês"></select>
-        <input id="ysel" type="number" min="1900" max="2999" aria-label="Ano">
-        <button class="btn nav" id="nextm" type="button" aria-label="Próximo mês">›</button>
-        <button class="btn" id="tday" type="button">Hoje</button>
+        <div class="calnav" role="group" aria-label="Navegar pelos meses">
+          <button class="cbtn" id="prev" type="button" aria-label="Mês anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <label class="cbtn datepick" title="Escolher uma data"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dlabel">Hoje</span><input type="date" id="dsel" aria-label="Escolher uma data do calendário"></label>
+          <button class="cbtn today" id="tday" type="button">Hoje</button>
+          <button class="cbtn" id="nextm" type="button" aria-label="Próximo mês"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="calpick">
+          <select class="pick" id="msel" aria-label="Mês"></select>
+          <select class="pick" id="ysel" aria-label="Ano"></select>
+        </div>
       </div>
       <div class="cal" id="cal"></div>
       <div class="legend">
         <span><i style="background:var(--pinebg);border:1px solid var(--pine)"></i>Evento</span>
         <span><i style="background:var(--gold)"></i>Prazo de entrega</span>
         <span><i style="background:var(--bluebg);border:1px solid var(--blue)"></i>Horário especial</span>
-        <span>Texto riscado: tarefa concluída</span>
+        <span>Texto riscado: tarefa fechada</span>
+        <span class="st-legend">Status: <i class="sd st-aberto"></i>Aberta <i class="sd st-fila"></i>Na fila <i class="sd st-andamento"></i>Em andamento <i class="sd st-fechado"></i>Fechada</span>
+        <span>Clique no <b>+</b> de uma data para abrir um chamado nesse dia. Clique na data para ver as tarefas.</span>
       </div>
     </div>
-    <aside class="day" id="day" aria-live="polite"></aside>
+    <div class="side">
+      <aside class="day" id="day" aria-live="polite"></aside>
+      <div class="side-alerts" aria-label="Lembretes">
+        <div class="nexts" id="next" aria-live="polite"></div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="band" style="padding-top:0" aria-labelledby="t-ag">
+<section class="band" style="padding-top:0" id="sec-ag" aria-labelledby="t-ag">
   <div class="wrap">
     <div class="bar">
       <h2 id="t-ag">Agenda e tarefas</h2>
-      <button class="btn pri edit-only" id="add" type="button">Novo agendamento</button>
+      <button class="btn pri edit-only" id="add" type="button">Nova tarefa</button>
     </div>
-    <p class="lead">Campos marcados como <span class="tbd">A definir</span> ainda precisam ser confirmados. <span id="mode" class="status"></span></p>
+    <p class="lead">Campos marcados como <span class="tbd">A definir</span> ainda precisam ser confirmados. Cada tarefa tem um status: aberta, na fila, em andamento ou fechada. <span id="mode" class="status"></span><span class="status view-only">Para criar ou editar tarefas, peça acesso de edição à Agenda Marketing.</span></p>
     <div class="bar">
       <div class="tabs" id="tabs" role="group" aria-label="Filtrar agenda"></div>
-      <input class="search" id="q" type="search" placeholder="Buscar por título, local ou responsável" aria-label="Buscar">
+      <input class="search" id="q" type="search" placeholder="Buscar por título, solicitante, local ou responsável" aria-label="Buscar">
     </div>
     <div id="agenda"></div>
   </div>
@@ -64,15 +78,16 @@
 <section class="band com" id="comunicado" aria-labelledby="t-com">
   <div class="wrap">
     <div>
-      <h2 id="t-com">Comunicado de funcionamento especial</h2>
-      <p style="margin:8px 0 0;opacity:.92">Texto pronto para pacientes e familiares.</p>
+      <p class="eyebrow">Aba de comunicados</p>
+      <h2 id="t-com">Comunicados</h2>
+      <p style="margin:8px 0 0;opacity:.92">Aqui ficam os comunicados oficiais, prontos para enviar a pacientes e familiares. O comunicado em destaque é o que está valendo agora.</p>
       <div class="meta" id="cmeta"></div>
       <div class="btns">
-        <button class="btn" id="copy" type="button">Copiar texto</button>
+        <button class="btn" id="copy" type="button">Copiar comunicado</button>
         <button class="btn edit-only" id="editc" type="button">Editar comunicado</button>
       </div>
     </div>
-    <article class="letter" id="letter"></article>
+    <article class="letter featured" id="letter" aria-label="Comunicado em destaque"></article>
   </div>
 </section>
 
@@ -80,15 +95,20 @@
 
 <div class="ov" id="ov-ev" role="dialog" aria-modal="true" aria-labelledby="t-dlg">
   <div class="dlg">
-    <h2 id="t-dlg">Agendamento</h2>
+    <h2 id="t-dlg">Tarefa</h2>
     <form id="fev">
+      <p class="perm full" id="e-perm" role="note" hidden></p>
       <label class="full">Título<input id="e-title" required maxlength="120"></label>
       <label>Tipo<select id="e-kind"><option value="ev">Evento</option><option value="dl">Prazo de entrega</option><option value="sp">Horário especial</option></select></label>
-      <label>Data<input id="e-date" type="date" required></label>
+      <label>Data ou prazo<input id="e-date" type="date" required></label>
       <label>Horário<input id="e-time" placeholder="Ex.: 9h às 11h" maxlength="60"></label>
       <label>Local<input id="e-place" maxlength="100"></label>
-      <label class="full">Responsável<input id="e-owner" maxlength="100"></label>
-      <label class="full">Observações<textarea id="e-note" maxlength="600"></textarea></label>
+      <label>Responsável<input id="e-owner" maxlength="100"></label>
+      <label>Status<select id="e-status"><option value="aberto">Aberta</option><option value="fila">Na fila</option><option value="andamento">Em andamento</option><option value="fechado">Fechada</option></select></label>
+      <label>Solicitante<input id="e-req" maxlength="100"></label>
+      <label>Setor ou unidade<input id="e-area" maxlength="100"></label>
+      <label>Prioridade<select id="e-prio"><option value="">Sem prioridade</option><option value="baixa">Baixa</option><option value="normal">Normal</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></label>
+      <label class="full">Descrição ou observações<textarea id="e-note" maxlength="2000"></textarea></label>
       <div class="row">
         <button class="btn del" type="button" id="e-del">Excluir</button>
         <button class="btn" type="button" id="e-cancel">Cancelar</button>
@@ -114,9 +134,57 @@
   </div>
 </div>
 
+<div class="ov" id="ov-ch" role="dialog" aria-modal="true" aria-labelledby="t-ch">
+  <div class="dlg chdlg">
+    <div class="chhead">
+      <h2 id="t-ch">Abrir chamado</h2>
+      <button class="x" type="button" id="ch-x" aria-label="Fechar">×</button>
+    </div>
+    <form id="fch">
+      <div class="crumbs"><span class="chip ghost">Agenda Marketing</span><span class="chip ghost">Chamado</span></div>
+      <p class="perm" id="ch-perm" role="note" hidden></p>
+      <input class="chtitle" id="ch-title" required maxlength="120" placeholder="Nome do chamado" aria-label="Nome do chamado">
+      <textarea class="chdesc" id="ch-desc" maxlength="2000" placeholder="Descreva o que você precisa: objetivo, público, formato e referências." aria-label="Descrição do chamado"></textarea>
+      <div class="chips">
+        <span class="badge st-aberto" id="ch-badge" title="Status do chamado">ABERTO</span>
+        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Data de vencimento</span><input id="ch-date" type="date" required></label>
+        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h12l-2.5 4L17 12H5"/></svg><select id="ch-prio" aria-label="Prioridade"><option value="">Prioridade</option><option value="baixa">Baixa</option><option value="normal">Normal</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></label>
+        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><select id="ch-kind" aria-label="Etiqueta"><option value="ev">Evento</option><option value="dl">Prazo de entrega</option><option value="sp">Horário especial</option></select></label>
+      </div>
+      <p class="chlabel">Campos</p>
+      <div class="chips">
+        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="ch-owner" maxlength="100" placeholder="Responsável" aria-label="Responsável"></label>
+        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 9h8v12M3 21h18"/></svg><input id="ch-area" maxlength="100" placeholder="Setor ou unidade" aria-label="Setor ou unidade"></label>
+        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input id="ch-time" maxlength="60" placeholder="Horário" aria-label="Horário"></label>
+        <label class="chip" id="ch-reqwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="ch-req" maxlength="100" placeholder="Solicitante (seu nome)" aria-label="Solicitante"></label>
+      </div>
+      <div class="chfoot">
+        <p class="chwho" id="ch-who"></p>
+        <div class="chbtns">
+          <button class="btn del" type="button" id="ch-del" hidden>Excluir</button>
+          <button class="btn" type="button" id="ch-cancel">Cancelar</button>
+          <button class="btn pri" type="submit" id="ch-save">Criar chamado</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="ov" id="ov-day" role="dialog" aria-modal="true" aria-labelledby="t-day">
+  <div class="dlg">
+    <h2 id="t-day">Tarefas do dia</h2>
+    <p class="hint" id="day-sub" style="margin:-6px 0 14px"></p>
+    <div class="dlist" id="dlist"></div>
+    <div class="row" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end">
+      <button class="btn" type="button" id="day-close">Fechar</button>
+      <button class="btn" type="button" id="day-save" disabled>Salvar alterações</button>
+    </div>
+  </div>
+</div>
+
 <div class="ov" id="ov-del" role="dialog" aria-modal="true" aria-labelledby="t-dd">
   <div class="dlg">
-    <h2 id="t-dd">Excluir este agendamento?</h2>
+    <h2 id="t-dd">Excluir esta tarefa?</h2>
     <p id="del-name"></p>
     <div class="row" style="display:flex;gap:10px;justify-content:flex-end">
       <button class="btn" type="button" id="d-no">Cancelar</button>
