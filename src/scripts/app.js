@@ -31,6 +31,19 @@ const prPill=x=>PR[x.prio]?`<span class="pill ${PR[x.prio][1]}">${PR[x.prio][0]}
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),3500)};
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}};
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+
+/* Comunicados: lista em S.coms; S.destaque guarda o id do que está valendo.
+   S.com espelha o destaque, para manter compatibilidade com versões antigas da página. */
+const CST={rascunho:["Rascunho","s-fi"],revisao:["Em revisão","s-ab"],aprovado:["Aprovado","s-an"],enviado:["Enviado","s-fe"]};
+const normCom=c=>({id:String(c.id||newId("m")),title:String(c.title||""),due:pd(c.due)?c.due:"",aud:String(c.aud||""),body:String(c.body||""),st:CST[c.st]?c.st:"aprovado",ex:!!c.ex});
+const syncCom=()=>{const f=S.coms.find(c=>c.id===S.destaque);S.com=f?{title:f.title,due:f.due,aud:f.aud,body:f.body}:{title:"",due:"",aud:"",body:""}};
+function normComs(){
+  if(!Array.isArray(S.coms))S.coms=S.com&&(S.com.title||S.com.body)?[{id:"destaque",...S.com}]:[];
+  S.coms=S.coms.map(normCom);
+  if(!S.coms.some(c=>c.id===S.destaque))S.destaque=S.coms[0]?S.coms[0].id:null;
+  syncCom();
+}
 
 /* Quem está vendo.
    PREVIEW: página aberta fora do Claude (viewer ou servidor local): tudo funciona na tela, sem salvar.
@@ -41,16 +54,55 @@ let api=null,canEdit=false,db=null,dbReady=false,user=null,me={id:null,write:nul
 const admin=()=>canEdit||PREVIEW;
 // Na pré-visualização, as alterações ficam guardadas neste navegador (localStorage).
 const PKEY="agenda-marketing-preview";
-if(PREVIEW){try{const p=JSON.parse(localStorage.getItem(PKEY)||"null");if(p&&Array.isArray(p.items)){S.items=p.items.map(norm);if(p.com)S.com=p.com}}catch(e){}}
-const savePreview=()=>{try{localStorage.setItem(PKEY,JSON.stringify({items:S.items,com:S.com}));return true}catch(e){return false}};
+let oldCom=null;
+if(PREVIEW){try{const p=JSON.parse(localStorage.getItem(PKEY)||"null");if(p&&Array.isArray(p.items)){S.items=p.items.map(norm);if(Array.isArray(p.coms)){S.coms=p.coms;S.destaque=p.destaque}else if(p.com)oldCom=p.com}}catch(e){}}
+normComs();
+// Pré-visualização salva antes da lista de comunicados: o texto guardado substitui o do destaque.
+if(oldCom){const f=S.coms.find(c=>c.id===S.destaque);if(f){Object.assign(f,normCom({...oldCom,id:f.id,st:f.st}));syncCom()}}
+let csel=ss("pl-com")||S.destaque;
+const savePreview=()=>{try{localStorage.setItem(PKEY,JSON.stringify({items:S.items,com:S.com,coms:S.coms,destaque:S.destaque}));return true}catch(e){return false}};
 const previewMsg=msg=>savePreview()?`Pré-visualização: ${msg?msg.toLowerCase()+", ":""}salvo neste navegador.`:"Pré-visualização: não foi possível salvar neste navegador.";
+
+/* Banco de dados JSON: aberta pelo servidor local (npm start), a página grava tudo em dados/banco.json.
+   SRV guarda a versão do banco lida por último; null quando não há servidor (arquivo ou GitHub Pages). */
+let SRV=null,fila=Promise.resolve(),pend=0;
+const dbMsg=msg=>`${String(msg).replace(/\.$/,"")}. Salvo no banco de dados.`;
+const okMsg=msg=>SRV!==null?dbMsg(msg):PREVIEW?previewMsg(msg):msg;
+async function lerBanco(){const r=await fetch("api/dados",{cache:"no-store"});if(!r.ok)throw new Error("sem banco");return r.json()}
+function aplicarBanco(d){SRV=d.versao;S.items=(Array.isArray(d.items)?d.items:[]).map(norm);S.coms=Array.isArray(d.coms)?d.coms:[];S.destaque=d.destaque;normComs();render()}
+// Gravações em fila, uma de cada vez. Se outra pessoa salvou antes, o servidor recusa e a página recarrega os dados.
+function salvarBanco(msg){
+  render();pend++;
+  fila=fila.then(async()=>{
+    try{
+      const r=await fetch("api/dados",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({versao:SRV,items:S.items,coms:S.coms,destaque:S.destaque})});
+      if(r.status===409){aplicarBanco(await r.json());toast("Outra pessoa salvou antes de você. A página foi atualizada: confira e refaça a alteração.");return}
+      if(!r.ok)throw new Error("falha");
+      SRV=(await r.json()).versao;if(msg)toast(dbMsg(msg));
+    }catch(e){toast("Não foi possível salvar no banco de dados. Verifique se o servidor está ligado e tente de novo.")}
+    finally{pend--}
+  });
+  return fila;
+}
+// Busca alterações de outras pessoas, sem atrapalhar quem está com uma janela aberta.
+async function sincronizar(){
+  if(pend||document.querySelector(".ov.open"))return;
+  try{const d=await lerBanco();if(d.versao!==SRV&&!pend&&!document.querySelector(".ov.open"))aplicarBanco(d)}catch(e){}
+}
 const mine=x=>!!x.by&&x.by===me.id;
 const canTicket=()=>admin()||me.write!==false;
 // O solicitante de um chamado é guardado pelo id da pessoa; o nome é resolvido na hora de mostrar.
 const reqHtml=x=>x.req?esc(x.req):x.by?`<span data-by="${esc(x.by)}">Colaborador</span>`:"";
 const ownBtn=x=>!admin()&&mine(x)?`<button class="btn" type="button" data-chedit="${esc(x.id)}">Editar chamado</button>`:"";
 
-let sel=ss("pl-sel")||TODAY,tab=ss("pl-tab")||"prox",q="";
+/* Configurações: preferências de exibição e perfil, salvas só neste navegador. */
+const CKEY="agenda-marketing-config";
+const HUD=[["sub","Subtítulo do cabeçalho"],["stripe","Faixa colorida da marca"],["day","Painel do dia selecionado"],["alerts","Lembretes de prazos e atrasos"],["legend","Legenda do calendário"],["closed","Tarefas fechadas no calendário"],["agenda","Seção Agenda e tarefas"],["com","Seção Comunicados"]];
+const CFG0={theme:"auto",text:"normal",tab:"prox",hide:[]};
+let CFG={...CFG0,...(ls(CKEY)||{})};if(!Array.isArray(CFG.hide))CFG.hide=[];
+const shown=k=>!CFG.hide.includes(k);
+
+let sel=ss("pl-sel")||TODAY,tab=ss("pl-tab")||CFG.tab||"prox",q="";
 if(!pd(sel))sel=TODAY;
 let view={y:pd(sel).getFullYear(),m:pd(sel).getMonth()};
 
@@ -64,7 +116,7 @@ function renderCal(){
   let ys="";for(let a=y-5;a<=y+5;a++)ys+=`<option value="${a}">${a}</option>`;$("ysel").innerHTML=ys;$("ysel").value=y;
   const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
   const rows=Math.ceil((first.getDay()+new Date(y,m+1,0).getDate())/7);
-  const map={};valid().forEach(x=>(map[x.date]=map[x.date]||[]).push(x));
+  const map={};valid().filter(x=>shown("closed")||!closed(x)).forEach(x=>(map[x.date]=map[x.date]||[]).push(x));
   let h=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].map(x=>`<div class="h">${x}</div>`).join("");
   for(let i=0;i<rows*7;i++){
     const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=iso(d),its=(map[k]||[]).sort(byDate);
@@ -120,10 +172,20 @@ function renderNext(){
   $("next").innerHTML=h||'<div class="next"><b>Tudo em dia</b><span>Nenhum compromisso pendente.</span></div>';
 }
 
+const curCom=()=>S.coms.find(x=>x.id===csel)||null;
 function renderCom(){
-  const c=S.com,d=pd(c.due);
-  $("cmeta").innerHTML=`<div class="cur"><span>Comunicado em destaque</span><b>${esc(c.title||"A definir")}</b></div><div class="due"><span>Prazo de entrega</span><b>${d?`${ddmm(d)} · ${wd[d.getDay()]}`:"A definir"}</b></div><div><span>Público</span><b>${esc(c.aud||"A definir")}</b></div>`;
-  $("letter").innerHTML=`<span class="ribbon">Comunicado em destaque</span><h3>${esc(c.title)}</h3>`+String(c.body||"").split(/\n\s*\n/).map(p=>`<p>${esc(p.trim()).replace(/\*\*(.+?)\*\*/g,'<span class="hl">$1</span>')}</p>`).join("");
+  if(!S.coms.some(c=>c.id===csel))csel=S.destaque;
+  const c=curCom(),isF=x=>x.id===S.destaque;
+  const dd=v=>{const d=pd(v);return d?full(d):"sem prazo"};
+  const list=[...S.coms].sort((a,b)=>isF(b)-isF(a));
+  $("clist").innerHTML=list.length?list.map(x=>`<button type="button" class="citem" data-com="${esc(x.id)}" aria-pressed="${x.id===csel}"><span class="ct">${esc(x.title||"Sem título")}</span><span class="cpills">${isF(x)?'<span class="pill p-feat">Em destaque</span>':""}<span class="pill ${CST[x.st][1]}">${CST[x.st][0]}</span>${x.ex?'<span class="pill p-ex">Exemplo</span>':""}</span><span class="cm">${esc(x.aud||"Público a definir")} · ${dd(x.due)}</span></button>`).join(""):'<p class="cempty">Nenhum comunicado cadastrado ainda.</p>';
+  const d=c&&pd(c.due);
+  $("cmeta").innerHTML=c?`<div class="due"><span>Prazo de entrega</span><b>${d?`${ddmm(d)} · ${wd[d.getDay()]}`:"A definir"}</b></div><div><span>Público</span><b>${esc(c.aud||"A definir")}</b></div>`:"";
+  $("copy").disabled=$("editc").disabled=!c;
+  $("featc").hidden=!c||isF(c);
+  $("letter").classList.toggle("featured",!!c&&isF(c));
+  $("letter").innerHTML=c?`<span class="ribbon${isF(c)?"":" alt"}">${isF(c)?"Comunicado em destaque":"Comunicado · "+CST[c.st][0].toLowerCase()}</span><h3>${esc(c.title)}</h3>`+c.body.split(/\n\s*\n/).map(p=>`<p>${esc(p.trim()).replace(/\*\*(.+?)\*\*/g,'<span class="hl">$1</span>')}</p>`).join("")
+    :`<h3>Nenhum comunicado</h3><p>${admin()?"Use “Novo comunicado” para criar o primeiro.":"Quando a equipe de marketing publicar um comunicado, ele aparece aqui."}</p>`;
 }
 
 async function fillNames(){
@@ -143,6 +205,7 @@ function buildDoc(){
 }
 let timer=null;
 function save(msg){
+  if(SRV!==null){salvarBanco(msg);return}
   render();
   if(!canEdit){toast(PREVIEW?previewMsg(msg):"Só administradores da Agenda Marketing podem salvar esta alteração.");return}
   $("mode").textContent="Salvando...";
@@ -174,6 +237,7 @@ async function persist(x,msg,del){
     catch(e){toast(writeErr(e));if(lastSnap){S.items=fromSnap();render()}}
     return;
   }
+  if(SRV!==null){salvarBanco(msg);return}
   if(PREVIEW){if(msg)toast(previewMsg(msg));else savePreview();return}
   if(canEdit){save(msg);return}
   toast("Não foi possível salvar agora. Tente de novo em instantes.");
@@ -189,7 +253,7 @@ function subscribe(){
 
 function applyRole(){
   document.body.classList.toggle("can-edit",admin());
-  $("mode").textContent=canEdit?"Você pode editar: as mudanças aparecem para todos.":PREVIEW?"Pré-visualização: as alterações ficam salvas só neste navegador.":me.write===false?"Seu acesso é só de leitura.":"Use “Abrir chamado” para pedir algo à equipe de marketing.";
+  $("mode").textContent=canEdit?"Você pode editar: as mudanças aparecem para todos.":SRV!==null?"Banco de dados conectado: as alterações ficam salvas para todos que usam a agenda.":PREVIEW?"Pré-visualização: as alterações ficam salvas só neste navegador.":me.write===false?"Seu acesso é só de leitura.":"Use “Abrir chamado” para pedir algo à equipe de marketing.";
   render();
 }
 function setEdit(on){canEdit=on;applyRole()}
@@ -229,7 +293,7 @@ $("dlist").addEventListener("input",dayDirty);$("dlist").addEventListener("chang
 $("day-save").addEventListener("click",async()=>{
   const ch=dayChanges();if(!ch.size)return;
   for(const[x,v]of ch){if(v.status&&!ST[v.status])delete v.status;if(v.prio&&!PR[v.prio])v.prio="";Object.assign(x,v,{atualizado:TODAY});await persist(x,null)}
-  toast(PREVIEW?previewMsg(ch.size>1?`${ch.size} tarefas atualizadas`:"Tarefa atualizada"):ch.size>1?`${ch.size} tarefas atualizadas`:"Tarefa atualizada");
+  toast(okMsg(ch.size>1?`${ch.size} tarefas atualizadas`:"Tarefa atualizada"));
   fillDayList(valid().filter(i=>i.date===dayK).sort(byDate));fillNames();
 });
 $("day-close").addEventListener("click",()=>{if(dayChanges().size)toast("Alterações não salvas foram descartadas.");close("ov-day")});
@@ -241,7 +305,7 @@ function openEv(id,date){
   $("e-title").value=x.title;$("e-kind").value=x.kind;$("e-date").value=x.date;$("e-time").value=x.time||"";$("e-place").value=x.place||"";$("e-owner").value=x.owner||"";$("e-note").value=x.note||"";
   $("e-status").value=ST[x.status]?x.status:"aberto";$("e-req").value=x.req||"";$("e-area").value=x.area||"";$("e-prio").value=PR[x.prio]?x.prio:"";
   $("e-del").style.display=editing?"":"none";
-  const pn=$("e-perm");pn.hidden=!PREVIEW;pn.textContent="Pré-visualização: a tarefa fica salva só neste navegador. Para a equipe ver, use a Agenda Marketing publicada.";
+  const pn=$("e-perm");pn.hidden=!PREVIEW||SRV!==null;pn.textContent="Pré-visualização: a tarefa fica salva só neste navegador. Para a equipe ver, use a Agenda Marketing publicada.";
   open("ov-ev");
 }
 $("fev").addEventListener("submit",e=>{e.preventDefault();
@@ -270,7 +334,7 @@ function openCh(id,date){
   $("ch-who").innerHTML=by?`Solicitante: <b data-by="${esc(by)}">você</b>`:"Informe seu nome no campo Solicitante.";
   const pn=$("ch-perm");
   if(!canTicket()){pn.hidden=false;pn.textContent="Seu acesso à Agenda Marketing é só de leitura. Para abrir chamados, peça o papel de Colaborador a quem administra a agenda.";$("ch-save").disabled=true}
-  else{pn.hidden=!PREVIEW;pn.textContent="Pré-visualização: o chamado fica salvo só neste navegador. Para a equipe ver, use a Agenda Marketing publicada.";$("ch-save").disabled=false}
+  else{pn.hidden=!PREVIEW||SRV!==null;pn.textContent="Pré-visualização: o chamado fica salvo só neste navegador. Para a equipe ver, use a Agenda Marketing publicada.";$("ch-save").disabled=false}
   open("ov-ch");$("ch-title").focus();fillNames();
 }
 $("fch").addEventListener("submit",e=>{e.preventDefault();if(!canTicket())return;
@@ -287,14 +351,16 @@ $("ch-x").addEventListener("click",()=>close("ov-ch"));
 
 /* exclusão, usada pelo formulário de tarefa e pela janela de chamado */
 let delCtx=null;
-function askDel(x,back){delCtx={x,back};$("del-name").textContent=`${x.title} (${full(pd(x.date))}). Esta ação remove a tarefa para todos.`;$(back).classList.remove("open");open("ov-del")}
+function askConfirm(title,msg,yes,back,run){delCtx={back,run};$("t-dd").textContent=title;$("del-name").textContent=msg;$("d-yes").textContent=yes;$(back).classList.remove("open");open("ov-del")}
+function askDel(x,back){askConfirm("Excluir esta tarefa?",`${x.title} (${full(pd(x.date))}). Esta ação remove a tarefa para todos.`,"Excluir",back,()=>{S.items=S.items.filter(i=>i!==x);persist(x,"Tarefa excluída",true)})}
 $("e-del").addEventListener("click",()=>askDel(editing,"ov-ev"));
 $("ch-del").addEventListener("click",()=>askDel(chEd,"ov-ch"));
-$("d-no").addEventListener("click",()=>{close("ov-del");if(delCtx)open(delCtx.back)});
-$("d-yes").addEventListener("click",()=>{if(!delCtx)return;const{x}=delCtx;delCtx=null;S.items=S.items.filter(i=>i!==x);close("ov-del");persist(x,"Tarefa excluída",true)});
+$("d-no").addEventListener("click",()=>{close("ov-del");if(delCtx)open(delCtx.back);delCtx=null});
+$("d-yes").addEventListener("click",()=>{if(!delCtx)return;const{run}=delCtx;delCtx=null;close("ov-del");run()});
 
 $("add").addEventListener("click",()=>openEv(null));
 document.addEventListener("click",e=>{
+  const cm=e.target.closest("[data-com]");if(cm){csel=cm.dataset.com;ss("pl-com",csel);renderCom();return}
   const ed=e.target.closest("[data-edit]");if(ed){openEv(ed.dataset.edit);return}
   const ce=e.target.closest("[data-chedit]");if(ce){openCh(ce.dataset.chedit);return}
   const de=e.target.closest("[data-dayedit]");if(de){close("ov-day");openEv(de.dataset.dayedit);return}
@@ -319,9 +385,31 @@ $("dsel").addEventListener("change",e=>{const k=e.target.value;if(pd(k)){pick(k)
 $("msel").addEventListener("change",e=>go(view.y,+e.target.value));
 $("ysel").addEventListener("change",e=>go(+e.target.value,view.m));
 $("q").addEventListener("input",e=>{q=e.target.value;renderAgenda();fillNames()});
-$("editc").addEventListener("click",()=>{const c=S.com;$("c-title").value=c.title;$("c-due").value=c.due;$("c-aud").value=c.aud;$("c-body").value=c.body;open("ov-c")});
+/* comunicados: criar, editar, destacar e excluir (administradores) */
+let cEd=null;
+function openCom(c){
+  cEd=c||null;const x=c||{title:"",due:"",aud:"",body:"",st:"rascunho"};
+  $("t-dc").textContent=c?"Editar comunicado":"Novo comunicado";
+  $("c-title").value=x.title;$("c-due").value=x.due;$("c-aud").value=x.aud;$("c-st").value=x.st;$("c-body").value=x.body;
+  const f=!!c&&c.id===S.destaque;$("c-featwrap").hidden=f;$("c-feat").checked=!S.coms.length;
+  $("c-del").hidden=!c;
+  open("ov-c");
+}
+$("editc").addEventListener("click",()=>{const c=curCom();if(c)openCom(c)});
+$("newc").addEventListener("click",()=>openCom(null));
+$("featc").addEventListener("click",()=>{const c=curCom();if(!c)return;S.destaque=c.id;syncCom();save("Comunicado colocado em destaque")});
 $("c-cancel").addEventListener("click",()=>close("ov-c"));
-$("fc").addEventListener("submit",e=>{e.preventDefault();S.com={title:$("c-title").value.trim(),due:$("c-due").value,aud:$("c-aud").value.trim(),body:$("c-body").value.replace(/\r/g,"")};close("ov-c");save("Comunicado atualizado")});
+$("c-del").addEventListener("click",()=>{const c=cEd;if(!c)return;
+  askConfirm("Excluir este comunicado?",`${c.title}. Esta ação remove o comunicado para todos.`,"Excluir","ov-c",()=>{
+    S.coms=S.coms.filter(x=>x!==c);if(S.destaque===c.id)S.destaque=S.coms[0]?S.coms[0].id:null;syncCom();csel=S.destaque;ss("pl-com",csel||"");save("Comunicado excluído")});
+});
+$("fc").addEventListener("submit",e=>{e.preventDefault();
+  const v={title:$("c-title").value.trim(),due:pd($("c-due").value)?$("c-due").value:"",aud:$("c-aud").value.trim(),st:CST[$("c-st").value]?$("c-st").value:"rascunho",body:$("c-body").value.replace(/\r/g,"")};
+  if(!v.title)return;
+  let c=cEd;if(c)Object.assign(c,v);else{c=normCom({...v,id:newId("m")});S.coms.push(c)}
+  if($("c-feat").checked||!S.destaque)S.destaque=c.id;
+  syncCom();csel=c.id;ss("pl-com",csel);close("ov-c");save(cEd?"Comunicado atualizado":"Comunicado criado");
+});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){document.querySelectorAll(".ov.open").forEach(o=>close(o.id));return}
   const dy=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("[data-day]");
@@ -330,11 +418,46 @@ document.addEventListener("keydown",e=>{
 document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)close(o.id)}));
 
 $("copy").addEventListener("click",async()=>{
-  const t=[S.com.title,...String(S.com.body).split(/\n\s*\n/).map(p=>p.trim().replace(/\*\*(.+?)\*\*/g,"$1"))].join("\n\n");
+  const c=curCom();if(!c)return;
+  const t=[c.title,...c.body.split(/\n\s*\n/).map(p=>p.trim().replace(/\*\*(.+?)\*\*/g,"$1"))].join("\n\n");
   try{await navigator.clipboard.writeText(t);toast("Texto copiado")}catch(e){toast("Não foi possível copiar. Selecione o texto e copie manualmente.")}
 });
 
+/* configurações (engrenagem) */
+function applyCfg(){
+  const r=document.documentElement;
+  if(CFG.theme==="light"||CFG.theme==="dark")r.dataset.theme=CFG.theme;else delete r.dataset.theme;
+  if(CFG.text==="lg")r.dataset.text="lg";else delete r.dataset.text;
+  HUD.forEach(([k])=>document.body.classList.toggle("no-"+k,!shown(k)));
+}
+function renderCfg(){
+  document.querySelectorAll("#ov-cfg [name=cfg-theme]").forEach(i=>i.checked=i.value===CFG.theme);
+  document.querySelectorAll("#ov-cfg [name=cfg-text]").forEach(i=>i.checked=i.value===CFG.text);
+  $("cfg-hud").innerHTML=HUD.map(([k,l])=>`<label class="sw"><span>${l}</span><input type="checkbox" data-hud-k="${k}"${shown(k)?" checked":""}></label>`).join("");
+  $("cfg-tab").innerHTML=TABS.map(([k,l])=>`<option value="${k}"${k===CFG.tab?" selected":""}>${l}</option>`).join("");
+  $("cfg-wipe").hidden=$("cfg-wipe-hint").hidden=!PREVIEW||SRV!==null;
+}
+$("cfg").addEventListener("click",()=>{renderCfg();open("ov-cfg")});
+$("cfg-x").addEventListener("click",()=>close("ov-cfg"));
+$("cfg-ok").addEventListener("click",()=>close("ov-cfg"));
+$("ov-cfg").addEventListener("change",e=>{
+  const t=e.target;
+  if(t.name==="cfg-theme")CFG.theme=t.value;
+  else if(t.name==="cfg-text")CFG.text=t.value;
+  else if(t.dataset.hudK){const k=t.dataset.hudK;CFG.hide=CFG.hide.filter(x=>x!==k);if(!t.checked)CFG.hide.push(k)}
+  else if(t.id==="cfg-tab"){CFG.tab=t.value;tab=t.value;ss("pl-tab",tab)}
+  else return;
+  ls(CKEY,CFG);applyCfg();render();
+});
+$("cfg-reset").addEventListener("click",()=>{CFG={...CFG0,hide:[]};ls(CKEY,null);tab=CFG.tab;ss("pl-tab",tab);applyCfg();renderCfg();render();toast("Configurações restauradas")});
+$("cfg-wipe").addEventListener("click",()=>askConfirm("Apagar os dados deste navegador?","Tarefas, chamados e comunicados alterados na pré-visualização voltam aos dados iniciais. As preferências continuam.","Apagar","ov-cfg",()=>{ls(PKEY,null);location.reload()}));
+
+applyCfg();
 setEdit(false);
+// Aberta pelo servidor local, a página passa a usar o banco de dados JSON.
+if(PREVIEW&&/^https?:$/.test(location.protocol)){
+  lerBanco().then(d=>{aplicarBanco(d);applyRole();setInterval(sincronizar,15000)}).catch(()=>{});
+}
 if(!PREVIEW){
   const use=n=>window.claude.use(n).catch(()=>null);
   Promise.all([use("user"),use("artifact")]).then(async([u,a])=>{

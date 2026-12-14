@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agenda Marketing</title>
-<meta name="claude:search" content="Agenda Marketing: site compartilhado da equipe de marketing, com calendário completo navegável por qualquer mês e ano. Um botão no topo abre a janela de chamado, para que colaboradores que não administram a agenda peçam atividades ao marketing com nome, descrição, data de vencimento, prioridade, etiqueta, setor e responsável, e editem os chamados que abriram. Ao clicar em uma data, abre um popup com as tarefas do dia e a opção de abrir mais uma tarefa na mesma data. Cada dia mostra quantas tarefas tem e a cor do status de cada uma e agenda de tarefas filtrável por data e por status: aberta, na fila, em andamento ou fechada. Administradores editam todas as tarefas e atualizam o status, e as mudanças ficam salvas para todos. Inclui a aba de comunicados, com o comunicado em destaque editável e botão para copiar. Usa as cores da marca: laranja, amarelo, verde-água e azul sobre fundo branco.">
+<meta name="claude:search" content="Agenda Marketing: site compartilhado da equipe de marketing, com calendário completo navegável por qualquer mês e ano. Um botão no topo abre a janela de chamado, para que colaboradores que não administram a agenda peçam atividades ao marketing com nome, descrição, data de vencimento, prioridade, etiqueta, setor e responsável, e editem os chamados que abriram. Ao clicar em uma data, abre um popup com as tarefas do dia e a opção de abrir mais uma tarefa na mesma data. Cada dia mostra quantas tarefas tem e a cor do status de cada uma e agenda de tarefas filtrável por data e por status: aberta, na fila, em andamento ou fechada. Administradores editam todas as tarefas e atualizam o status, e as mudanças ficam salvas para todos. Inclui a aba de comunicados, com vários comunicados, a situação de cada um, o comunicado em destaque e botão para copiar, e uma tela de configurações com tema claro ou escuro e escolha do que aparece na página. Tarefas e comunicados ficam salvos em um banco de dados JSON. Usa as cores da marca: laranja, amarelo, verde-água e azul sobre fundo branco.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" id="css" href="styles/app.css">
@@ -17,12 +17,12 @@
       <img class="logo" src="assets/logo.png" alt="apice">
       <h1>Agenda Marketing</h1>
     </div>
-    <p class="sub">Eventos, prazos e entregas da equipe de marketing da apice.</p>
+    <p class="sub" data-hud="sub">Eventos, prazos e entregas da equipe de marketing da apice.</p>
   </div>
 </header>
-<div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="stripe" aria-hidden="true" data-hud="stripe"><i></i><i></i><i></i><i></i></div>
 <nav class="secnav" aria-label="Seções da Agenda Marketing">
-  <div class="wrap"><a class="c1" href="#sec-cal">Calendário</a><a class="c2" href="#sec-ag">Agenda e tarefas</a><a class="c3" href="#comunicado">Comunicados</a></div>
+  <div class="wrap"><a class="c1" href="#sec-cal">Calendário</a><a class="c2" href="#sec-ag" data-hud="agenda">Agenda e tarefas</a><a class="c3" href="#comunicado" data-hud="com">Comunicados</a><button class="cfgbtn" id="cfg" type="button" aria-haspopup="dialog" title="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Configurações</span></button></div>
 </nav>
 
 <section class="band" id="sec-cal" aria-label="Calendário">
@@ -42,7 +42,7 @@
         </div>
       </div>
       <div class="cal" id="cal"></div>
-      <div class="legend">
+      <div class="legend" data-hud="legend">
         <span><i style="background:var(--pinebg);border:1px solid var(--pine)"></i>Evento</span>
         <span><i style="background:var(--gold)"></i>Prazo de entrega</span>
         <span><i style="background:var(--bluebg);border:1px solid var(--blue)"></i>Horário especial</span>
@@ -52,15 +52,15 @@
       </div>
     </div>
     <div class="side">
-      <aside class="day" id="day" aria-live="polite"></aside>
-      <div class="side-alerts" aria-label="Lembretes">
+      <aside class="day" id="day" aria-live="polite" data-hud="day"></aside>
+      <div class="side-alerts" aria-label="Lembretes" data-hud="alerts">
         <div class="nexts" id="next" aria-live="polite"></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band" style="padding-top:0" id="sec-ag" aria-labelledby="t-ag">
+<section class="band" style="padding-top:0" id="sec-ag" aria-labelledby="t-ag" data-hud="agenda">
   <div class="wrap">
     <div class="bar">
       <h2 id="t-ag">Agenda e tarefas</h2>
@@ -75,23 +75,26 @@
   </div>
 </section>
 
-<section class="band com" id="comunicado" aria-labelledby="t-com">
+<section class="band com" id="comunicado" aria-labelledby="t-com" data-hud="com">
   <div class="wrap">
     <div>
       <p class="eyebrow">Aba de comunicados</p>
       <h2 id="t-com">Comunicados</h2>
-      <p style="margin:8px 0 0;opacity:.92">Aqui ficam os comunicados oficiais, prontos para enviar a pacientes e familiares. O comunicado em destaque é o que está valendo agora.</p>
+      <p style="margin:8px 0 0;opacity:.92">Aqui ficam os comunicados oficiais, prontos para enviar a pacientes, familiares e equipes. Escolha um comunicado na lista para ler, copiar ou editar. O comunicado em destaque é o que está valendo agora.</p>
+      <div class="clist" id="clist" role="group" aria-label="Lista de comunicados"></div>
       <div class="meta" id="cmeta"></div>
       <div class="btns">
         <button class="btn" id="copy" type="button">Copiar comunicado</button>
         <button class="btn edit-only" id="editc" type="button">Editar comunicado</button>
+        <button class="btn edit-only" id="featc" type="button">Colocar em destaque</button>
+        <button class="btn edit-only" id="newc" type="button">Novo comunicado</button>
       </div>
     </div>
-    <article class="letter featured" id="letter" aria-label="Comunicado em destaque"></article>
+    <article class="letter" id="letter" aria-label="Comunicado selecionado"></article>
   </div>
 </section>
 
-<footer class="band foot"><div class="wrap">As alterações ficam salvas no próprio site e aparecem para todas as pessoas com quem ele for compartilhado.</div></footer>
+<footer class="band foot"><div class="wrap">As alterações ficam salvas no banco de dados da agenda e aparecem para todas as pessoas que a usam.</div></footer>
 
 <div class="ov" id="ov-ev" role="dialog" aria-modal="true" aria-labelledby="t-dlg">
   <div class="dlg">
@@ -124,9 +127,12 @@
     <form id="fc">
       <label class="full">Título<input id="c-title" required maxlength="120"></label>
       <label>Prazo de entrega<input id="c-due" type="date"></label>
-      <label>Público<input id="c-aud" maxlength="80"></label>
+      <label>Situação<select id="c-st"><option value="rascunho">Rascunho</option><option value="revisao">Em revisão</option><option value="aprovado">Aprovado</option><option value="enviado">Enviado</option></select></label>
+      <label class="full">Público<input id="c-aud" maxlength="80" placeholder="Ex.: Pacientes e familiares"></label>
       <label class="full">Texto <span class="hint">Separe parágrafos com uma linha em branco. Use **texto** para destacar.</span><textarea id="c-body" style="min-height:240px"></textarea></label>
+      <label class="chk full" id="c-featwrap"><input type="checkbox" id="c-feat">Colocar em destaque (passa a ser o comunicado que está valendo)</label>
       <div class="row">
+        <button class="btn del" type="button" id="c-del">Excluir</button>
         <button class="btn" type="button" id="c-cancel">Cancelar</button>
         <button class="btn pri" type="submit">Salvar</button>
       </div>
@@ -189,6 +195,41 @@
     <div class="row" style="display:flex;gap:10px;justify-content:flex-end">
       <button class="btn" type="button" id="d-no">Cancelar</button>
       <button class="btn pri" type="button" id="d-yes">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov-cfg" role="dialog" aria-modal="true" aria-labelledby="t-cfg">
+  <div class="dlg cfgdlg">
+    <div class="chhead">
+      <h2 id="t-cfg">Configurações</h2>
+      <button class="x" type="button" id="cfg-x" aria-label="Fechar">×</button>
+    </div>
+    <div class="cfgbody">
+      <section class="cfgsec" aria-labelledby="cs-look">
+        <h3 id="cs-look">Aparência</h3>
+        <fieldset class="seg"><legend>Tema</legend><label><input type="radio" name="cfg-theme" value="auto">Automático</label><label><input type="radio" name="cfg-theme" value="light">Claro</label><label><input type="radio" name="cfg-theme" value="dark">Escuro</label></fieldset>
+        <fieldset class="seg"><legend>Tamanho do texto</legend><label><input type="radio" name="cfg-text" value="normal">Normal</label><label><input type="radio" name="cfg-text" value="lg">Grande</label></fieldset>
+        <p class="hint">No tema automático, a página acompanha a configuração do seu sistema.</p>
+      </section>
+      <section class="cfgsec" aria-labelledby="cs-hud">
+        <h3 id="cs-hud">Exibição na tela</h3>
+        <p class="hint">Escolha o que aparece na página. Vale só para você, neste navegador.</p>
+        <div id="cfg-hud"></div>
+        <label class="cfgtab">Aba inicial da agenda<select id="cfg-tab"></select></label>
+      </section>
+      <section class="cfgsec" aria-labelledby="cs-gen">
+        <h3 id="cs-gen">Geral</h3>
+        <div class="row">
+          <button class="btn" type="button" id="cfg-reset">Restaurar configurações padrão</button>
+          <button class="btn del" type="button" id="cfg-wipe">Apagar dados deste navegador</button>
+        </div>
+        <p class="hint" id="cfg-wipe-hint">Na pré-visualização, tarefas e comunicados alterados ficam guardados neste navegador. Apagar faz a página voltar aos dados iniciais.</p>
+      </section>
+    </div>
+    <div class="chfoot">
+      <p class="chwho">As preferências ficam salvas neste navegador.</p>
+      <div class="chbtns"><button class="btn pri" type="button" id="cfg-ok">Concluir</button></div>
     </div>
   </div>
 </div>

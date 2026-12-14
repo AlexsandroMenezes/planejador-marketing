@@ -1,6 +1,6 @@
 # Agenda Marketing
 
-Agenda compartilhada da equipe de marketing da **apice**: calendário navegável, com popup para ver as tarefas do dia e abrir mais de uma tarefa na mesma data, agenda de tarefas filtrável por data e por status (aberta, na fila, em andamento ou fechada), com solicitante e setor, e comunicado editável com botão para copiar.
+Agenda compartilhada da equipe de marketing da **apice**: calendário navegável, com popup para ver as tarefas do dia e abrir mais de uma tarefa na mesma data, agenda de tarefas filtrável por data e por status (aberta, na fila, em andamento ou fechada), com solicitante e setor, aba de comunicados com vários comunicados, situação de cada um e o comunicado em destaque, e uma tela de configurações.
 
 ## Estrutura
 
@@ -19,8 +19,11 @@ planejador-marketing/
 │   │   └── logo.png             # logo da apice
 │   └── data/
 │       └── estado-inicial.json  # agendamentos e comunicado iniciais
+├── dados/
+│   └── banco.json               # banco de dados: tarefas e comunicados
 ├── tools/
-│   └── build.mjs                # junta tudo em um único HTML
+│   ├── build.mjs                # junta tudo em um único HTML
+│   └── servidor.mjs             # servidor local que grava no banco (npm start)
 └── dist/
     └── planejador-marketing.html  # versão final para publicar (não editar à mão)
 ```
@@ -40,6 +43,45 @@ O `src/index.html` referencia os arquivos normalmente, para que a página possa 
 | `<script id="main" src="scripts/app.js">`                        | script principal embutido         |
 
 Se alguma referência ou arquivo estiver faltando, o build para com erro em vez de gerar uma página incompleta.
+
+## Comunicados
+
+- Cada comunicado tem título, prazo de entrega, público, situação (rascunho, em revisão, aprovado ou enviado) e texto.
+- Um deles fica **em destaque**: é o que está valendo agora e aparece primeiro na lista.
+- Administradores criam, editam, excluem e escolhem o destaque. Todos podem ler e copiar.
+- Os comunicados marcados como **Exemplo** em `estado-inicial.json` servem para demonstração. Exclua-os antes de usar a agenda com a equipe.
+
+## Configurações
+
+O botão com a engrenagem, no menu do topo, abre as configurações. As preferências ficam salvas só no navegador de quem configurou. Não há login: todas as pessoas que abrem a agenda podem criar, editar e excluir tarefas e comunicados.
+
+- **Aparência:** tema automático, claro ou escuro, e tamanho do texto.
+- **Exibição na tela:** mostra ou esconde subtítulo, faixa colorida, painel do dia, lembretes, legenda, tarefas fechadas no calendário e as seções de agenda e comunicados. Também define a aba inicial da agenda.
+- **Geral:** restaura as configurações padrão. Sem o servidor, também apaga os dados guardados no navegador.
+
+## Banco de dados (JSON)
+
+Tarefas, chamados e comunicados ficam gravados em `dados/banco.json`. Para usar o banco, abra a agenda pelo servidor local:
+
+```bash
+npm start
+```
+
+Depois, acesse http://localhost:3000. Todo botão de salvar, criar, excluir, mudar status ou colocar em destaque grava direto no arquivo.
+
+- **Primeira execução:** se `dados/banco.json` não existir, o servidor cria o arquivo a partir de `src/data/estado-inicial.json`.
+- **Sem perda de dados:** cada gravação leva a versão do banco. Se outra pessoa salvou antes, o servidor recusa a gravação, a página carrega os dados atuais e pede para refazer a alteração.
+- **Atualização automática:** a cada 15 segundos, a página busca alterações de outras pessoas, sem atrapalhar quem está com uma janela aberta.
+- **Gravação segura:** o arquivo é escrito por inteiro em um temporário e só depois substitui o banco, para nunca ficar pela metade.
+- **Acesso pela rede:** por padrão, só este computador acessa. Para a equipe acessar pela rede interna, rode com `HOST=0.0.0.0`. Como não há login, faça isso só em rede confiável.
+- **Cópia de segurança:** `dados/banco.json` é o banco de verdade. Faça cópias dele com frequência.
+- **Sem o servidor** (arquivo aberto direto, GitHub Pages ou Live Server), as alterações ficam só no navegador de quem as fez.
+
+| Variável | Padrão | Para que serve |
+|----------|--------|----------------|
+| `PORT` | `3000` | porta do servidor |
+| `HOST` | `127.0.0.1` | quem pode acessar (`0.0.0.0` abre para a rede) |
+| `BANCO` | `dados/banco.json` | outro arquivo de banco, útil para testes |
 
 ## Pré-visualização durante a edição
 

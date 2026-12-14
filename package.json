@@ -5,6 +5,7 @@
   "description": "Agenda Marketing: agenda compartilhada da equipe de marketing da apice",
   "type": "module",
   "scripts": {
+    "start": "node tools/servidor.mjs",
     "build": "node tools/build.mjs"
   }
 }
