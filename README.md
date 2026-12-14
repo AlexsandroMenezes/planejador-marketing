@@ -59,6 +59,19 @@ npm run build
 
 O resultado fica em `dist/planejador-marketing.html`.
 
+## Publicação no GitHub Pages
+
+O workflow `.github/workflows/pages.yml` roda o build a cada push na `main` e publica `dist/planejador-marketing.html` como `index.html` em:
+
+https://alexsandromenezes.github.io/planejador-marketing/
+
+Também é possível disparar a publicação manualmente na aba **Actions**, em **Publicar no GitHub Pages**.
+
+**Limitações dessa versão:**
+
+- **Dados não são compartilhados:** fora do artifact não há banco nem identificação de usuário. A página entra no modo de pré-visualização, parte do `estado-inicial.json` e guarda as alterações só no navegador de quem as fez.
+- **Acesso público:** o site do GitHub Pages fica aberto a qualquer pessoa com o link, mesmo com o repositório privado (exceto em planos Enterprise). Não coloque dados pessoais, clínicos ou estratégicos em `estado-inicial.json`.
+
 ## Cuidados
 
 - **Onde ficam os dados:**
