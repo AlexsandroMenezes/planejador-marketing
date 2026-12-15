@@ -18,6 +18,10 @@ const ST={aberto:["Aberta","s-ab"],fila:["Na fila","s-fi"],andamento:["Em andame
 const STCH={aberto:"ABERTO",fila:"NA FILA",andamento:"EM ANDAMENTO",fechado:"FECHADO"};
 const PR={baixa:["Prioridade baixa","pr-baixa"],normal:["Prioridade normal","pr-normal"],alta:["Prioridade alta","pr-alta"],urgente:["Urgente","pr-urgente"]};
 // Tarefas salvas antes dos status usavam done (true/false): viram fechada ou aberta.
+const HLK=["date","time","place","owner","req","area"];
+const hlOf=x=>Array.isArray(x.hl)?x.hl.filter(k=>HLK.includes(k)):[x.kind==="dl"&&"date",x.kind==="sp"&&x.time&&"time"].filter(Boolean);
+let hlMexeu=false;
+const hlBoxes=()=>[...document.querySelectorAll("input[name=e-hl]")];
 const norm=x=>{if(!ST[x.status])x.status=x.done?"fechado":"aberto";delete x.done;if(!KIND[x.kind])x.kind="ev";return x};
 S.items.forEach(norm);
 const closed=x=>x.status==="fechado";
@@ -143,17 +147,17 @@ function renderAgenda(){
   const its=valid().filter(f).filter(x=>!qq||[x.title,x.place,x.owner,x.req,x.area,x.note].join(" ").toLowerCase().includes(qq)).sort((a,b)=>dir*byDate(a,b));
   const empty={prox:"Nenhuma tarefa futura pendente.",late:"Nenhuma tarefa atrasada.",mes:`Nenhuma tarefa em ${mn[view.m].toLowerCase()} de ${view.y}.`,aberto:"Nenhuma tarefa aberta.",fila:"Nenhuma tarefa na fila.",andamento:"Nenhuma tarefa em andamento.",ok:"Nenhuma tarefa fechada ainda.",all:"Nenhuma tarefa cadastrada."}[tab];
   $("agenda").innerHTML=its.length?its.map(x=>{
-    const d=pd(x.date),[kl,kc]=KIND[x.kind]||KIND.ev,hiT=x.kind==="sp"&&x.time,r=reqHtml(x);
+    const d=pd(x.date),[kl,kc]=KIND[x.kind]||KIND.ev,hl=hlOf(x),hi=k=>hl.includes(k)?" hi":"",r=reqHtml(x);
     return `<div class="item k-${esc(x.kind)}${closed(x)?" ok":""}">
       <div class="date">${ddmm(d)}<small>${wd[d.getDay()]}, ${d.getFullYear()}</small></div>
       <div><h3><span class="t">${esc(x.title)}</span> <span class="pill ${kc}">${kl}</span>${stPill(x)}${prPill(x)}</h3>
       <dl class="fields">
-        <div class="f${x.kind==="dl"?" hi":""}"><dt>${x.kind==="dl"?"Prazo final":"Data"}</dt><dd>${full(d)}</dd></div>
-        <div class="f${hiT?" hi":""}"><dt>Horário</dt><dd>${val(x.time)}</dd></div>
-        <div class="f"><dt>Local</dt><dd>${val(x.place)}</dd></div>
-        <div class="f"><dt>Responsável</dt><dd>${val(x.owner)}</dd></div>
-        ${r?`<div class="f"><dt>Solicitante</dt><dd>${r}</dd></div>`:""}
-        ${x.area?`<div class="f"><dt>Setor ou unidade</dt><dd>${esc(x.area)}</dd></div>`:""}
+        <div class="f${hi("date")}"><dt>${x.kind==="dl"?"Prazo final":"Data"}</dt><dd>${full(d)}</dd></div>
+        <div class="f${hi("time")}"><dt>Horário</dt><dd>${val(x.time)}</dd></div>
+        <div class="f${hi("place")}"><dt>Local</dt><dd>${val(x.place)}</dd></div>
+        <div class="f${hi("owner")}"><dt>Responsável</dt><dd>${val(x.owner)}</dd></div>
+        ${r?`<div class="f${hi("req")}"><dt>Solicitante</dt><dd>${r}</dd></div>`:""}
+        ${x.area?`<div class="f${hi("area")}"><dt>Setor ou unidade</dt><dd>${esc(x.area)}</dd></div>`:""}
       </dl>
       ${x.note?`<p class="note">${esc(x.note)}</p>`:""}
       <div class="acts"><button class="btn" type="button" data-go="${esc(x.date)}">Ver no calendário</button><span class="edit-only" style="gap:8px 12px;flex-wrap:wrap;align-items:center"><label class="stsel">Status <select data-st="${esc(x.id)}">${Object.keys(ST).map(k=>`<option value="${k}"${k===x.status?" selected":""}>${ST[k][0]}</option>`).join("")}</select></label><button class="btn" type="button" data-edit="${esc(x.id)}">Editar</button></span>${ownBtn(x)}${pd(x.atualizado)?`<span class="status">Atualizada em ${full(pd(x.atualizado))}</span>`:""}</div></div></div>`;
@@ -162,14 +166,18 @@ function renderAgenda(){
 
 function renderNext(){
   const up=valid().filter(x=>!closed(x)&&x.date>=TODAY).sort(byDate),lt=valid().filter(late);
-  const dl=up.find(x=>x.kind==="dl"),ev=up.find(x=>x.kind!=="dl");
-  const days=x=>{const n=Math.round((pd(x.date)-today)/864e5);return n===0?"É hoje":n===1?"Falta 1 dia":`Faltam ${n} dias`};
+  const dn=x=>Math.round((pd(x.date)-today)/864e5);
+  const days=x=>{const n=dn(x);return n===0?"É hoje":n===1?"Falta 1 dia":`Faltam ${n} dias`};
   const when=x=>{const d=pd(x.date);return `${full(d)}, ${wd[d.getDay()]}`};
+  const LIM=3;
+  // Um balão para cada tarefa que acontece em até LIM dias
+  const lista=up.filter(x=>dn(x)<=LIM),MAX=6,vis=lista.slice(0,MAX),resto=lista.length-vis.length;
   let h="";
-  if(lt.length)h+=`<div class="next late"><span>Tarefas atrasadas</span><b>${lt.length}</b><span>Veja na aba Atrasadas</span></div>`;
-  if(dl)h+=`<div class="next due"><span>Próximo prazo: ${esc(dl.title)}</span><b>${days(dl)}</b><span>${when(dl)}</span></div>`;
-  if(ev)h+=`<div class="next"><span>Próximo: ${esc(ev.title)}</span><b>${days(ev)}</b><span>${when(ev)}${ev.time?" · "+esc(ev.time):""}</span></div>`;
-  $("next").innerHTML=h||'<div class="next"><b>Tudo em dia</b><span>Nenhum compromisso pendente.</span></div>';
+  if(lt.length)h+=`<div class="next late imp"><span>Tarefas atrasadas</span><b>${lt.length}</b><span>Veja na aba Atrasadas</span></div>`;
+  h+=vis.map(x=>{const rot=x.kind==="dl"?"Prazo":(KIND[x.kind]||KIND.ev)[0];
+    return `<div class="next k-${esc(x.kind)}${x.kind==="dl"?" due":""} imp" data-go="${esc(x.date)}" role="button" tabindex="0" title="Ver no calendário"><span>${rot}: ${esc(x.title)}</span><b>${days(x)}</b><span>${when(x)}${x.time?" · "+esc(x.time):""}</span></div>`}).join("");
+  if(resto>0)h+=`<div class="next more-next"><span>E mais</span><b>${resto} ${resto===1?"tarefa":"tarefas"}</b><span>Nos próximos ${LIM} dias. Veja na aba Próximas</span></div>`;
+  $("next").innerHTML=h||`<div class="next"><b>Tudo em dia</b><span>Nenhum compromisso nos próximos ${LIM} dias.</span></div>`;
 }
 
 const curCom=()=>S.coms.find(x=>x.id===csel)||null;
@@ -299,19 +307,29 @@ $("day-save").addEventListener("click",async()=>{
 $("day-close").addEventListener("click",()=>{if(dayChanges().size)toast("Alterações não salvas foram descartadas.");close("ov-day")});
 
 /* formulário completo de tarefa (administradores) */
+const hTxt=t=>{const[h,m]=t.split(":");return +h+"h"+(m==="00"?"":m)};
+const hVal=(h,m)=>String(h).padStart(2,"0")+":"+String(m||0).padStart(2,"0");
+function setHora(id,v){v=(v||"").trim();const a=$(id+"-i"),b=$(id+"-f"),n=[...v.matchAll(/(\d{1,2})\s*(?:[h:]\s*(\d{2})?)/gi)].filter(x=>+x[1]<24&&(!x[2]||+x[2]<60));a.value=b.value="";a.dataset.orig="";if(!v)return;if(!n.length){a.dataset.orig=v;return}const ate=/^até/i.test(v)&&n.length===1;(ate?b:a).value=hVal(n[0][1],n[0][2]);if(n[1])b.value=hVal(n[1][1],n[1][2])}
+function getHora(id){const a=$(id+"-i").value,b=$(id+"-f").value;if(!a&&!b)return $(id+"-i").dataset.orig||"";return a&&b?hTxt(a)+" às "+hTxt(b):a?hTxt(a):"até "+hTxt(b)}
+["e-time","ch-time"].forEach(id=>["-i","-f"].forEach(s=>$(id+s).addEventListener("input",()=>{$(id+"-i").dataset.orig=""})));
+function setArea(id,v){const s=$(id);v=(v||"").trim();s.querySelectorAll("option[data-extra]").forEach(o=>o.remove());if(v&&![...s.options].some(o=>o.value===v)){const o=document.createElement("option");o.value=o.textContent=v;o.dataset.extra="1";s.append(o)}s.value=v}
+$("e-hl").addEventListener("change",()=>{hlMexeu=true});
+$("e-kind").addEventListener("change",()=>{if(hlMexeu||(editing&&Array.isArray(editing.hl)))return;const hl=hlOf({kind:$("e-kind").value,time:getHora("e-time")});hlBoxes().forEach(c=>c.checked=hl.includes(c.value))});
 function openEv(id,date){
   editing=id?S.items.find(x=>x.id===id):null;const x=editing||{title:"",kind:"ev",date:date||sel,time:"",place:"",owner:"",note:"",status:"aberto",req:"",area:"",prio:""};
   $("t-dlg").textContent=editing?"Editar tarefa":date&&pd(date)?`Nova tarefa para ${full(pd(date))}`:"Nova tarefa";
-  $("e-title").value=x.title;$("e-kind").value=x.kind;$("e-date").value=x.date;$("e-time").value=x.time||"";$("e-place").value=x.place||"";$("e-owner").value=x.owner||"";$("e-note").value=x.note||"";
-  $("e-status").value=ST[x.status]?x.status:"aberto";$("e-req").value=x.req||"";$("e-area").value=x.area||"";$("e-prio").value=PR[x.prio]?x.prio:"";
+  $("e-title").value=x.title;$("e-kind").value=x.kind;$("e-date").value=x.date;setHora("e-time",x.time);$("e-place").value=x.place||"";$("e-owner").value=x.owner||"";$("e-note").value=x.note||"";
+  $("e-status").value=ST[x.status]?x.status:"aberto";$("e-req").value=x.req||"";setArea("e-area",x.area);$("e-prio").value=PR[x.prio]?x.prio:"";
+  hlMexeu=false;{const hl=hlOf(x);hlBoxes().forEach(c=>c.checked=hl.includes(c.value))}
   $("e-del").style.display=editing?"":"none";
   const pn=$("e-perm");pn.hidden=!PREVIEW||SRV!==null;pn.textContent="Pré-visualização: a tarefa fica salva só neste navegador. Para a equipe ver, use a Agenda Marketing publicada.";
   open("ov-ev");
 }
 $("fev").addEventListener("submit",e=>{e.preventDefault();
-  const v={title:$("e-title").value.trim(),kind:$("e-kind").value,date:$("e-date").value,time:$("e-time").value.trim(),place:$("e-place").value.trim(),owner:$("e-owner").value.trim(),note:$("e-note").value.trim(),status:$("e-status").value,req:$("e-req").value.trim(),area:$("e-area").value.trim(),prio:$("e-prio").value,atualizado:TODAY};
+  const v={title:$("e-title").value.trim(),kind:$("e-kind").value,date:$("e-date").value,time:getHora("e-time"),place:$("e-place").value.trim(),owner:$("e-owner").value.trim(),note:$("e-note").value.trim(),status:$("e-status").value,req:$("e-req").value.trim(),area:$("e-area").value.trim(),prio:$("e-prio").value,atualizado:TODAY};
   if(!v.title||!pd(v.date))return;
   if(!ST[v.status])v.status="aberto";
+  if(hlMexeu||(editing&&Array.isArray(editing.hl)))v.hl=hlBoxes().filter(c=>c.checked).map(c=>c.value);
   const was=!!editing;let x=editing;
   if(x)Object.assign(x,v);else{x={id:newId("e"),aberto:TODAY,...v};S.items.push(x)}
   setSel(v.date);close("ov-ev");persist(x,was?"Tarefa atualizada":"Tarefa criada");
@@ -325,7 +343,7 @@ function openCh(id,date){
   const x=chEd||{title:"",note:"",date:date||TODAY,kind:"ev",prio:"",area:"",owner:"",time:"",status:"aberto",req:""};
   $("t-ch").textContent=chEd?"Editar chamado":"Abrir chamado";
   $("ch-title").value=x.title;$("ch-desc").value=x.note||"";$("ch-date").value=x.date||"";$("ch-kind").value=KIND[x.kind]?x.kind:"ev";
-  $("ch-prio").value=PR[x.prio]?x.prio:"";$("ch-area").value=x.area||"";$("ch-owner").value=x.owner||"";$("ch-time").value=x.time||"";$("ch-req").value=x.req||"";
+  $("ch-prio").value=PR[x.prio]?x.prio:"";setArea("ch-area",x.area);$("ch-owner").value=x.owner||"";setHora("ch-time",x.time);$("ch-req").value=x.req||"";
   const st=ST[x.status]?x.status:"aberto",b=$("ch-badge");b.textContent=STCH[st];b.className="badge st-"+st;
   $("ch-save").textContent=chEd?"Salvar alterações":"Criar chamado";
   $("ch-del").hidden=!chEd;
@@ -338,7 +356,7 @@ function openCh(id,date){
   open("ov-ch");$("ch-title").focus();fillNames();
 }
 $("fch").addEventListener("submit",e=>{e.preventDefault();if(!canTicket())return;
-  const v={title:$("ch-title").value.trim(),note:$("ch-desc").value.trim(),date:$("ch-date").value,kind:$("ch-kind").value,prio:$("ch-prio").value,area:$("ch-area").value.trim(),owner:$("ch-owner").value.trim(),time:$("ch-time").value.trim(),atualizado:TODAY};
+  const v={title:$("ch-title").value.trim(),note:$("ch-desc").value.trim(),date:$("ch-date").value,kind:$("ch-kind").value,prio:$("ch-prio").value,area:$("ch-area").value.trim(),owner:$("ch-owner").value.trim(),time:getHora("ch-time"),atualizado:TODAY};
   if(!$("ch-reqwrap").hidden)v.req=$("ch-req").value.trim();
   if(!v.title||!pd(v.date))return;
   let x,msg;
@@ -358,6 +376,7 @@ $("ch-del").addEventListener("click",()=>askDel(chEd,"ov-ch"));
 $("d-no").addEventListener("click",()=>{close("ov-del");if(delCtx)open(delCtx.back);delCtx=null});
 $("d-yes").addEventListener("click",()=>{if(!delCtx)return;const{run}=delCtx;delCtx=null;close("ov-del");run()});
 
+$("next").addEventListener("keydown",e=>{const g=e.target.closest(".next[data-go]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();g.click()}});
 $("add").addEventListener("click",()=>openEv(null));
 document.addEventListener("click",e=>{
   const cm=e.target.closest("[data-com]");if(cm){csel=cm.dataset.com;ss("pl-com",csel);renderCom();return}

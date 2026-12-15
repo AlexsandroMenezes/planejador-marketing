@@ -104,13 +104,14 @@
       <label class="full">Título<input id="e-title" required maxlength="120"></label>
       <label>Tipo<select id="e-kind"><option value="ev">Evento</option><option value="dl">Prazo de entrega</option><option value="sp">Horário especial</option></select></label>
       <label>Data ou prazo<input id="e-date" type="date" required></label>
-      <label>Horário<input id="e-time" placeholder="Ex.: 9h às 11h" maxlength="60"></label>
+      <fieldset class="hora"><legend>Horário</legend><span class="hrs"><input type="time" id="e-time-i" aria-label="Horário de início"><span>às</span><input type="time" id="e-time-f" aria-label="Horário de término (opcional)"></span></fieldset>
       <label>Local<input id="e-place" maxlength="100"></label>
       <label>Responsável<input id="e-owner" maxlength="100"></label>
       <label>Status<select id="e-status"><option value="aberto">Aberta</option><option value="fila">Na fila</option><option value="andamento">Em andamento</option><option value="fechado">Fechada</option></select></label>
       <label>Solicitante<input id="e-req" maxlength="100"></label>
-      <label>Setor ou unidade<input id="e-area" maxlength="100"></label>
+      <label>Setor ou unidade<select id="e-area"><option value="">Sem setor ou unidade</option><option value="apice Day">apice Day</option><option value="apice Kids">apice Kids</option><option value="apice Consult">apice Consult</option><option value="apice In">apice In</option></select></label>
       <label>Prioridade<select id="e-prio"><option value="">Sem prioridade</option><option value="baixa">Baixa</option><option value="normal">Normal</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></label>
+      <fieldset class="full destq" id="e-hl"><legend>Destacar no cartão</legend><p class="hint">Marque o que for mais importante nesta tarefa. A informação aparece em amarelo, com letra maior.</p><div class="chips"><label class="chip"><input type="checkbox" name="e-hl" value="date">Data ou prazo</label><label class="chip"><input type="checkbox" name="e-hl" value="time">Horário</label><label class="chip"><input type="checkbox" name="e-hl" value="place">Local</label><label class="chip"><input type="checkbox" name="e-hl" value="owner">Responsável</label><label class="chip"><input type="checkbox" name="e-hl" value="req">Solicitante</label><label class="chip"><input type="checkbox" name="e-hl" value="area">Setor ou unidade</label></div></fieldset>
       <label class="full">Descrição ou observações<textarea id="e-note" maxlength="2000"></textarea></label>
       <div class="row">
         <button class="btn del" type="button" id="e-del">Excluir</button>
@@ -160,8 +161,8 @@
       <p class="chlabel">Campos</p>
       <div class="chips">
         <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="ch-owner" maxlength="100" placeholder="Responsável" aria-label="Responsável"></label>
-        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 9h8v12M3 21h18"/></svg><input id="ch-area" maxlength="100" placeholder="Setor ou unidade" aria-label="Setor ou unidade"></label>
-        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input id="ch-time" maxlength="60" placeholder="Horário" aria-label="Horário"></label>
+        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 9h8v12M3 21h18"/></svg><select id="ch-area" aria-label="Setor ou unidade"><option value="">Setor ou unidade</option><option value="apice Day">apice Day</option><option value="apice Kids">apice Kids</option><option value="apice Consult">apice Consult</option><option value="apice In">apice In</option></select></label>
+        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="hrs"><input type="time" id="ch-time-i" aria-label="Horário de início"><span>às</span><input type="time" id="ch-time-f" aria-label="Horário de término (opcional)"></span></label>
         <label class="chip" id="ch-reqwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="ch-req" maxlength="100" placeholder="Solicitante (seu nome)" aria-label="Solicitante"></label>
       </div>
       <div class="chfoot">

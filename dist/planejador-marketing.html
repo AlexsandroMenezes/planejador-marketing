@@ -283,6 +283,43 @@ body.can-edit .view-only{display:none}
 .no-sub [data-hud~=sub],.no-stripe [data-hud~=stripe],.no-day [data-hud~=day],.no-alerts [data-hud~=alerts],.no-legend [data-hud~=legend],.no-agenda [data-hud~=agenda],.no-com [data-hud~=com]{display:none!important}
 .no-day.no-alerts .calwrap{grid-template-columns:1fr}
 @media(prefers-reduced-motion:reduce){.citem,.dlg .sw input,.dlg .sw input::before{transition:none}}
+
+.dlg fieldset.hora{display:grid;gap:4px;margin:0;padding:0;border:0;min-width:0}
+.dlg fieldset.hora legend{padding:0;margin-bottom:4px;font-size:14px;font-weight:600}
+.hrs{display:flex;align-items:center;gap:8px;min-width:0}
+.hrs>span{font-size:14px;font-weight:600;color:var(--mute)}
+.dlg .hrs input{flex:1;min-width:0;cursor:pointer}
+.dlg .chip .hrs input{flex:none;width:auto}
+
+.dlg fieldset.destq{margin:0;padding:0;border:0;min-width:0}
+.dlg fieldset.destq legend{padding:0;font-size:14px;font-weight:600}
+.dlg .destq .hint{margin:4px 0 0;font-size:13px;font-weight:400;color:var(--mute)}
+.dlg .destq .chips{margin:8px 0 0}
+.dlg .destq .chip input{width:18px;height:18px;margin:0;accent-color:var(--gold);cursor:pointer}
+.dlg .destq .chip:has(input:checked){background:var(--goldbg);border-color:var(--gold)}
+
+/* Brilho nos balões importantes: atrasadas, até 3 dias ou prioridade alta/urgente */
+.next.imp{--brilho:color-mix(in srgb,var(--bb) 65%,transparent);animation:brilho 2.4s ease-in-out infinite}
+@keyframes brilho{0%,100%{box-shadow:0 6px 16px rgba(0,0,0,.12),0 0 0 0 var(--brilho)}50%{box-shadow:0 6px 16px rgba(0,0,0,.12),0 0 24px 6px var(--brilho)}}
+@media(prefers-reduced-motion:reduce){.next.imp{animation:none;box-shadow:0 6px 16px rgba(0,0,0,.12),0 0 18px 4px var(--brilho)}}
+
+.next[data-go]{cursor:pointer}
+.next[data-go]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.next.more-next{--bb:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.next.more-next::before{display:none}
+
+/* Cores dos alertas por tipo de tarefa (paleta da apice), iguais no tema claro e no escuro */
+:root{
+  --al-ev-bg:#0e6e68;--al-ev-fg:#ffffff;
+  --al-sp-bg:#1f7ab0;--al-sp-fg:#ffffff;
+  --al-dl-bg:#f0b04a;--al-dl-fg:#1d2430;
+  --al-lt-bg:#b3261e;--al-lt-fg:#ffffff;
+}
+.next.k-ev{--bb:var(--al-ev-bg);color:var(--al-ev-fg)}
+.next.k-sp{--bb:var(--al-sp-bg);color:var(--al-sp-fg)}
+.next.due{--bb:var(--al-dl-bg);color:var(--al-dl-fg)}
+.next.late{--bb:var(--al-lt-bg);color:var(--al-lt-fg)}
+.next.more-next{--bb:var(--card);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -380,13 +417,14 @@ body.can-edit .view-only{display:none}
       <label class="full">Título<input id="e-title" required maxlength="120"></label>
       <label>Tipo<select id="e-kind"><option value="ev">Evento</option><option value="dl">Prazo de entrega</option><option value="sp">Horário especial</option></select></label>
       <label>Data ou prazo<input id="e-date" type="date" required></label>
-      <label>Horário<input id="e-time" placeholder="Ex.: 9h às 11h" maxlength="60"></label>
+      <fieldset class="hora"><legend>Horário</legend><span class="hrs"><input type="time" id="e-time-i" aria-label="Horário de início"><span>às</span><input type="time" id="e-time-f" aria-label="Horário de término (opcional)"></span></fieldset>
       <label>Local<input id="e-place" maxlength="100"></label>
       <label>Responsável<input id="e-owner" maxlength="100"></label>
       <label>Status<select id="e-status"><option value="aberto">Aberta</option><option value="fila">Na fila</option><option value="andamento">Em andamento</option><option value="fechado">Fechada</option></select></label>
       <label>Solicitante<input id="e-req" maxlength="100"></label>
-      <label>Setor ou unidade<input id="e-area" maxlength="100"></label>
+      <label>Setor ou unidade<select id="e-area"><option value="">Sem setor ou unidade</option><option value="apice Day">apice Day</option><option value="apice Kids">apice Kids</option><option value="apice Consult">apice Consult</option><option value="apice In">apice In</option></select></label>
       <label>Prioridade<select id="e-prio"><option value="">Sem prioridade</option><option value="baixa">Baixa</option><option value="normal">Normal</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></label>
+      <fieldset class="full destq" id="e-hl"><legend>Destacar no cartão</legend><p class="hint">Marque o que for mais importante nesta tarefa. A informação aparece em amarelo, com letra maior.</p><div class="chips"><label class="chip"><input type="checkbox" name="e-hl" value="date">Data ou prazo</label><label class="chip"><input type="checkbox" name="e-hl" value="time">Horário</label><label class="chip"><input type="checkbox" name="e-hl" value="place">Local</label><label class="chip"><input type="checkbox" name="e-hl" value="owner">Responsável</label><label class="chip"><input type="checkbox" name="e-hl" value="req">Solicitante</label><label class="chip"><input type="checkbox" name="e-hl" value="area">Setor ou unidade</label></div></fieldset>
       <label class="full">Descrição ou observações<textarea id="e-note" maxlength="2000"></textarea></label>
       <div class="row">
         <button class="btn del" type="button" id="e-del">Excluir</button>
@@ -436,8 +474,8 @@ body.can-edit .view-only{display:none}
       <p class="chlabel">Campos</p>
       <div class="chips">
         <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="ch-owner" maxlength="100" placeholder="Responsável" aria-label="Responsável"></label>
-        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 9h8v12M3 21h18"/></svg><input id="ch-area" maxlength="100" placeholder="Setor ou unidade" aria-label="Setor ou unidade"></label>
-        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input id="ch-time" maxlength="60" placeholder="Horário" aria-label="Horário"></label>
+        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 9h8v12M3 21h18"/></svg><select id="ch-area" aria-label="Setor ou unidade"><option value="">Setor ou unidade</option><option value="apice Day">apice Day</option><option value="apice Kids">apice Kids</option><option value="apice Consult">apice Consult</option><option value="apice In">apice In</option></select></label>
+        <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="hrs"><input type="time" id="ch-time-i" aria-label="Horário de início"><span>às</span><input type="time" id="ch-time-f" aria-label="Horário de término (opcional)"></span></label>
         <label class="chip" id="ch-reqwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="ch-req" maxlength="100" placeholder="Solicitante (seu nome)" aria-label="Solicitante"></label>
       </div>
       <div class="chfoot">
@@ -534,6 +572,10 @@ const ST={aberto:["Aberta","s-ab"],fila:["Na fila","s-fi"],andamento:["Em andame
 const STCH={aberto:"ABERTO",fila:"NA FILA",andamento:"EM ANDAMENTO",fechado:"FECHADO"};
 const PR={baixa:["Prioridade baixa","pr-baixa"],normal:["Prioridade normal","pr-normal"],alta:["Prioridade alta","pr-alta"],urgente:["Urgente","pr-urgente"]};
 // Tarefas salvas antes dos status usavam done (true/false): viram fechada ou aberta.
+const HLK=["date","time","place","owner","req","area"];
+const hlOf=x=>Array.isArray(x.hl)?x.hl.filter(k=>HLK.includes(k)):[x.kind==="dl"&&"date",x.kind==="sp"&&x.time&&"time"].filter(Boolean);
+let hlMexeu=false;
+const hlBoxes=()=>[...document.querySelectorAll("input[name=e-hl]")];
 const norm=x=>{if(!ST[x.status])x.status=x.done?"fechado":"aberto";delete x.done;if(!KIND[x.kind])x.kind="ev";return x};
 S.items.forEach(norm);
 const closed=x=>x.status==="fechado";
@@ -659,17 +701,17 @@ function renderAgenda(){
   const its=valid().filter(f).filter(x=>!qq||[x.title,x.place,x.owner,x.req,x.area,x.note].join(" ").toLowerCase().includes(qq)).sort((a,b)=>dir*byDate(a,b));
   const empty={prox:"Nenhuma tarefa futura pendente.",late:"Nenhuma tarefa atrasada.",mes:`Nenhuma tarefa em ${mn[view.m].toLowerCase()} de ${view.y}.`,aberto:"Nenhuma tarefa aberta.",fila:"Nenhuma tarefa na fila.",andamento:"Nenhuma tarefa em andamento.",ok:"Nenhuma tarefa fechada ainda.",all:"Nenhuma tarefa cadastrada."}[tab];
   $("agenda").innerHTML=its.length?its.map(x=>{
-    const d=pd(x.date),[kl,kc]=KIND[x.kind]||KIND.ev,hiT=x.kind==="sp"&&x.time,r=reqHtml(x);
+    const d=pd(x.date),[kl,kc]=KIND[x.kind]||KIND.ev,hl=hlOf(x),hi=k=>hl.includes(k)?" hi":"",r=reqHtml(x);
     return `<div class="item k-${esc(x.kind)}${closed(x)?" ok":""}">
       <div class="date">${ddmm(d)}<small>${wd[d.getDay()]}, ${d.getFullYear()}</small></div>
       <div><h3><span class="t">${esc(x.title)}</span> <span class="pill ${kc}">${kl}</span>${stPill(x)}${prPill(x)}</h3>
       <dl class="fields">
-        <div class="f${x.kind==="dl"?" hi":""}"><dt>${x.kind==="dl"?"Prazo final":"Data"}</dt><dd>${full(d)}</dd></div>
-        <div class="f${hiT?" hi":""}"><dt>Horário</dt><dd>${val(x.time)}</dd></div>
-        <div class="f"><dt>Local</dt><dd>${val(x.place)}</dd></div>
-        <div class="f"><dt>Responsável</dt><dd>${val(x.owner)}</dd></div>
-        ${r?`<div class="f"><dt>Solicitante</dt><dd>${r}</dd></div>`:""}
-        ${x.area?`<div class="f"><dt>Setor ou unidade</dt><dd>${esc(x.area)}</dd></div>`:""}
+        <div class="f${hi("date")}"><dt>${x.kind==="dl"?"Prazo final":"Data"}</dt><dd>${full(d)}</dd></div>
+        <div class="f${hi("time")}"><dt>Horário</dt><dd>${val(x.time)}</dd></div>
+        <div class="f${hi("place")}"><dt>Local</dt><dd>${val(x.place)}</dd></div>
+        <div class="f${hi("owner")}"><dt>Responsável</dt><dd>${val(x.owner)}</dd></div>
+        ${r?`<div class="f${hi("req")}"><dt>Solicitante</dt><dd>${r}</dd></div>`:""}
+        ${x.area?`<div class="f${hi("area")}"><dt>Setor ou unidade</dt><dd>${esc(x.area)}</dd></div>`:""}
       </dl>
       ${x.note?`<p class="note">${esc(x.note)}</p>`:""}
       <div class="acts"><button class="btn" type="button" data-go="${esc(x.date)}">Ver no calendário</button><span class="edit-only" style="gap:8px 12px;flex-wrap:wrap;align-items:center"><label class="stsel">Status <select data-st="${esc(x.id)}">${Object.keys(ST).map(k=>`<option value="${k}"${k===x.status?" selected":""}>${ST[k][0]}</option>`).join("")}</select></label><button class="btn" type="button" data-edit="${esc(x.id)}">Editar</button></span>${ownBtn(x)}${pd(x.atualizado)?`<span class="status">Atualizada em ${full(pd(x.atualizado))}</span>`:""}</div></div></div>`;
@@ -678,14 +720,18 @@ function renderAgenda(){
 
 function renderNext(){
   const up=valid().filter(x=>!closed(x)&&x.date>=TODAY).sort(byDate),lt=valid().filter(late);
-  const dl=up.find(x=>x.kind==="dl"),ev=up.find(x=>x.kind!=="dl");
-  const days=x=>{const n=Math.round((pd(x.date)-today)/864e5);return n===0?"É hoje":n===1?"Falta 1 dia":`Faltam ${n} dias`};
+  const dn=x=>Math.round((pd(x.date)-today)/864e5);
+  const days=x=>{const n=dn(x);return n===0?"É hoje":n===1?"Falta 1 dia":`Faltam ${n} dias`};
   const when=x=>{const d=pd(x.date);return `${full(d)}, ${wd[d.getDay()]}`};
+  const LIM=3;
+  // Um balão para cada tarefa que acontece em até LIM dias
+  const lista=up.filter(x=>dn(x)<=LIM),MAX=6,vis=lista.slice(0,MAX),resto=lista.length-vis.length;
   let h="";
-  if(lt.length)h+=`<div class="next late"><span>Tarefas atrasadas</span><b>${lt.length}</b><span>Veja na aba Atrasadas</span></div>`;
-  if(dl)h+=`<div class="next due"><span>Próximo prazo: ${esc(dl.title)}</span><b>${days(dl)}</b><span>${when(dl)}</span></div>`;
-  if(ev)h+=`<div class="next"><span>Próximo: ${esc(ev.title)}</span><b>${days(ev)}</b><span>${when(ev)}${ev.time?" · "+esc(ev.time):""}</span></div>`;
-  $("next").innerHTML=h||'<div class="next"><b>Tudo em dia</b><span>Nenhum compromisso pendente.</span></div>';
+  if(lt.length)h+=`<div class="next late imp"><span>Tarefas atrasadas</span><b>${lt.length}</b><span>Veja na aba Atrasadas</span></div>`;
+  h+=vis.map(x=>{const rot=x.kind==="dl"?"Prazo":(KIND[x.kind]||KIND.ev)[0];
+    return `<div class="next k-${esc(x.kind)}${x.kind==="dl"?" due":""} imp" data-go="${esc(x.date)}" role="button" tabindex="0" title="Ver no calendário"><span>${rot}: ${esc(x.title)}</span><b>${days(x)}</b><span>${when(x)}${x.time?" · "+esc(x.time):""}</span></div>`}).join("");
+  if(resto>0)h+=`<div class="next more-next"><span>E mais</span><b>${resto} ${resto===1?"tarefa":"tarefas"}</b><span>Nos próximos ${LIM} dias. Veja na aba Próximas</span></div>`;
+  $("next").innerHTML=h||`<div class="next"><b>Tudo em dia</b><span>Nenhum compromisso nos próximos ${LIM} dias.</span></div>`;
 }
 
 const curCom=()=>S.coms.find(x=>x.id===csel)||null;
@@ -815,19 +861,29 @@ $("day-save").addEventListener("click",async()=>{
 $("day-close").addEventListener("click",()=>{if(dayChanges().size)toast("Alterações não salvas foram descartadas.");close("ov-day")});
 
 /* formulário completo de tarefa (administradores) */
+const hTxt=t=>{const[h,m]=t.split(":");return +h+"h"+(m==="00"?"":m)};
+const hVal=(h,m)=>String(h).padStart(2,"0")+":"+String(m||0).padStart(2,"0");
+function setHora(id,v){v=(v||"").trim();const a=$(id+"-i"),b=$(id+"-f"),n=[...v.matchAll(/(\d{1,2})\s*(?:[h:]\s*(\d{2})?)/gi)].filter(x=>+x[1]<24&&(!x[2]||+x[2]<60));a.value=b.value="";a.dataset.orig="";if(!v)return;if(!n.length){a.dataset.orig=v;return}const ate=/^até/i.test(v)&&n.length===1;(ate?b:a).value=hVal(n[0][1],n[0][2]);if(n[1])b.value=hVal(n[1][1],n[1][2])}
+function getHora(id){const a=$(id+"-i").value,b=$(id+"-f").value;if(!a&&!b)return $(id+"-i").dataset.orig||"";return a&&b?hTxt(a)+" às "+hTxt(b):a?hTxt(a):"até "+hTxt(b)}
+["e-time","ch-time"].forEach(id=>["-i","-f"].forEach(s=>$(id+s).addEventListener("input",()=>{$(id+"-i").dataset.orig=""})));
+function setArea(id,v){const s=$(id);v=(v||"").trim();s.querySelectorAll("option[data-extra]").forEach(o=>o.remove());if(v&&![...s.options].some(o=>o.value===v)){const o=document.createElement("option");o.value=o.textContent=v;o.dataset.extra="1";s.append(o)}s.value=v}
+$("e-hl").addEventListener("change",()=>{hlMexeu=true});
+$("e-kind").addEventListener("change",()=>{if(hlMexeu||(editing&&Array.isArray(editing.hl)))return;const hl=hlOf({kind:$("e-kind").value,time:getHora("e-time")});hlBoxes().forEach(c=>c.checked=hl.includes(c.value))});
 function openEv(id,date){
   editing=id?S.items.find(x=>x.id===id):null;const x=editing||{title:"",kind:"ev",date:date||sel,time:"",place:"",owner:"",note:"",status:"aberto",req:"",area:"",prio:""};
   $("t-dlg").textContent=editing?"Editar tarefa":date&&pd(date)?`Nova tarefa para ${full(pd(date))}`:"Nova tarefa";
-  $("e-title").value=x.title;$("e-kind").value=x.kind;$("e-date").value=x.date;$("e-time").value=x.time||"";$("e-place").value=x.place||"";$("e-owner").value=x.owner||"";$("e-note").value=x.note||"";
-  $("e-status").value=ST[x.status]?x.status:"aberto";$("e-req").value=x.req||"";$("e-area").value=x.area||"";$("e-prio").value=PR[x.prio]?x.prio:"";
+  $("e-title").value=x.title;$("e-kind").value=x.kind;$("e-date").value=x.date;setHora("e-time",x.time);$("e-place").value=x.place||"";$("e-owner").value=x.owner||"";$("e-note").value=x.note||"";
+  $("e-status").value=ST[x.status]?x.status:"aberto";$("e-req").value=x.req||"";setArea("e-area",x.area);$("e-prio").value=PR[x.prio]?x.prio:"";
+  hlMexeu=false;{const hl=hlOf(x);hlBoxes().forEach(c=>c.checked=hl.includes(c.value))}
   $("e-del").style.display=editing?"":"none";
   const pn=$("e-perm");pn.hidden=!PREVIEW||SRV!==null;pn.textContent="Pré-visualização: a tarefa fica salva só neste navegador. Para a equipe ver, use a Agenda Marketing publicada.";
   open("ov-ev");
 }
 $("fev").addEventListener("submit",e=>{e.preventDefault();
-  const v={title:$("e-title").value.trim(),kind:$("e-kind").value,date:$("e-date").value,time:$("e-time").value.trim(),place:$("e-place").value.trim(),owner:$("e-owner").value.trim(),note:$("e-note").value.trim(),status:$("e-status").value,req:$("e-req").value.trim(),area:$("e-area").value.trim(),prio:$("e-prio").value,atualizado:TODAY};
+  const v={title:$("e-title").value.trim(),kind:$("e-kind").value,date:$("e-date").value,time:getHora("e-time"),place:$("e-place").value.trim(),owner:$("e-owner").value.trim(),note:$("e-note").value.trim(),status:$("e-status").value,req:$("e-req").value.trim(),area:$("e-area").value.trim(),prio:$("e-prio").value,atualizado:TODAY};
   if(!v.title||!pd(v.date))return;
   if(!ST[v.status])v.status="aberto";
+  if(hlMexeu||(editing&&Array.isArray(editing.hl)))v.hl=hlBoxes().filter(c=>c.checked).map(c=>c.value);
   const was=!!editing;let x=editing;
   if(x)Object.assign(x,v);else{x={id:newId("e"),aberto:TODAY,...v};S.items.push(x)}
   setSel(v.date);close("ov-ev");persist(x,was?"Tarefa atualizada":"Tarefa criada");
@@ -841,7 +897,7 @@ function openCh(id,date){
   const x=chEd||{title:"",note:"",date:date||TODAY,kind:"ev",prio:"",area:"",owner:"",time:"",status:"aberto",req:""};
   $("t-ch").textContent=chEd?"Editar chamado":"Abrir chamado";
   $("ch-title").value=x.title;$("ch-desc").value=x.note||"";$("ch-date").value=x.date||"";$("ch-kind").value=KIND[x.kind]?x.kind:"ev";
-  $("ch-prio").value=PR[x.prio]?x.prio:"";$("ch-area").value=x.area||"";$("ch-owner").value=x.owner||"";$("ch-time").value=x.time||"";$("ch-req").value=x.req||"";
+  $("ch-prio").value=PR[x.prio]?x.prio:"";setArea("ch-area",x.area);$("ch-owner").value=x.owner||"";setHora("ch-time",x.time);$("ch-req").value=x.req||"";
   const st=ST[x.status]?x.status:"aberto",b=$("ch-badge");b.textContent=STCH[st];b.className="badge st-"+st;
   $("ch-save").textContent=chEd?"Salvar alterações":"Criar chamado";
   $("ch-del").hidden=!chEd;
@@ -854,7 +910,7 @@ function openCh(id,date){
   open("ov-ch");$("ch-title").focus();fillNames();
 }
 $("fch").addEventListener("submit",e=>{e.preventDefault();if(!canTicket())return;
-  const v={title:$("ch-title").value.trim(),note:$("ch-desc").value.trim(),date:$("ch-date").value,kind:$("ch-kind").value,prio:$("ch-prio").value,area:$("ch-area").value.trim(),owner:$("ch-owner").value.trim(),time:$("ch-time").value.trim(),atualizado:TODAY};
+  const v={title:$("ch-title").value.trim(),note:$("ch-desc").value.trim(),date:$("ch-date").value,kind:$("ch-kind").value,prio:$("ch-prio").value,area:$("ch-area").value.trim(),owner:$("ch-owner").value.trim(),time:getHora("ch-time"),atualizado:TODAY};
   if(!$("ch-reqwrap").hidden)v.req=$("ch-req").value.trim();
   if(!v.title||!pd(v.date))return;
   let x,msg;
@@ -874,6 +930,7 @@ $("ch-del").addEventListener("click",()=>askDel(chEd,"ov-ch"));
 $("d-no").addEventListener("click",()=>{close("ov-del");if(delCtx)open(delCtx.back);delCtx=null});
 $("d-yes").addEventListener("click",()=>{if(!delCtx)return;const{run}=delCtx;delCtx=null;close("ov-del");run()});
 
+$("next").addEventListener("keydown",e=>{const g=e.target.closest(".next[data-go]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();g.click()}});
 $("add").addEventListener("click",()=>openEv(null));
 document.addEventListener("click",e=>{
   const cm=e.target.closest("[data-com]");if(cm){csel=cm.dataset.com;ss("pl-com",csel);renderCom();return}

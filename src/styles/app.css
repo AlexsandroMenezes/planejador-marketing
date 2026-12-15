@@ -273,3 +273,40 @@ body.can-edit .view-only{display:none}
 .no-sub [data-hud~=sub],.no-stripe [data-hud~=stripe],.no-day [data-hud~=day],.no-alerts [data-hud~=alerts],.no-legend [data-hud~=legend],.no-agenda [data-hud~=agenda],.no-com [data-hud~=com]{display:none!important}
 .no-day.no-alerts .calwrap{grid-template-columns:1fr}
 @media(prefers-reduced-motion:reduce){.citem,.dlg .sw input,.dlg .sw input::before{transition:none}}
+
+.dlg fieldset.hora{display:grid;gap:4px;margin:0;padding:0;border:0;min-width:0}
+.dlg fieldset.hora legend{padding:0;margin-bottom:4px;font-size:14px;font-weight:600}
+.hrs{display:flex;align-items:center;gap:8px;min-width:0}
+.hrs>span{font-size:14px;font-weight:600;color:var(--mute)}
+.dlg .hrs input{flex:1;min-width:0;cursor:pointer}
+.dlg .chip .hrs input{flex:none;width:auto}
+
+.dlg fieldset.destq{margin:0;padding:0;border:0;min-width:0}
+.dlg fieldset.destq legend{padding:0;font-size:14px;font-weight:600}
+.dlg .destq .hint{margin:4px 0 0;font-size:13px;font-weight:400;color:var(--mute)}
+.dlg .destq .chips{margin:8px 0 0}
+.dlg .destq .chip input{width:18px;height:18px;margin:0;accent-color:var(--gold);cursor:pointer}
+.dlg .destq .chip:has(input:checked){background:var(--goldbg);border-color:var(--gold)}
+
+/* Brilho nos balões importantes: atrasadas, até 3 dias ou prioridade alta/urgente */
+.next.imp{--brilho:color-mix(in srgb,var(--bb) 65%,transparent);animation:brilho 2.4s ease-in-out infinite}
+@keyframes brilho{0%,100%{box-shadow:0 6px 16px rgba(0,0,0,.12),0 0 0 0 var(--brilho)}50%{box-shadow:0 6px 16px rgba(0,0,0,.12),0 0 24px 6px var(--brilho)}}
+@media(prefers-reduced-motion:reduce){.next.imp{animation:none;box-shadow:0 6px 16px rgba(0,0,0,.12),0 0 18px 4px var(--brilho)}}
+
+.next[data-go]{cursor:pointer}
+.next[data-go]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.next.more-next{--bb:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.next.more-next::before{display:none}
+
+/* Cores dos alertas por tipo de tarefa (paleta da apice), iguais no tema claro e no escuro */
+:root{
+  --al-ev-bg:#0e6e68;--al-ev-fg:#ffffff;
+  --al-sp-bg:#1f7ab0;--al-sp-fg:#ffffff;
+  --al-dl-bg:#f0b04a;--al-dl-fg:#1d2430;
+  --al-lt-bg:#b3261e;--al-lt-fg:#ffffff;
+}
+.next.k-ev{--bb:var(--al-ev-bg);color:var(--al-ev-fg)}
+.next.k-sp{--bb:var(--al-sp-bg);color:var(--al-sp-fg)}
+.next.due{--bb:var(--al-dl-bg);color:var(--al-dl-fg)}
+.next.late{--bb:var(--al-lt-bg);color:var(--al-lt-fg)}
+.next.more-next{--bb:var(--card);color:var(--ink)}
