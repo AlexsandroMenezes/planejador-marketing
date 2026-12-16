@@ -1,6 +1,6 @@
 {
-  "versao": 1,
-  "atualizado": "2026-12-14T15:04:19.832Z",
+  "versao": 5,
+  "atualizado": "2026-12-15T17:45:37.439Z",
   "items": [
     {
       "id": "filmagem",
@@ -55,7 +55,8 @@
       "place": "",
       "owner": "",
       "note": "",
-      "status": "aberto"
+      "status": "aberto",
+      "atualizado": "2026-12-15"
     },
     {
       "id": "esp31",
@@ -76,34 +77,35 @@
       "due": "2026-12-16",
       "aud": "Pacientes e familiares",
       "body": "Queridos pacientes e familiares,\n\nNos dias **24/12 (quinta-feira)** e **31/12 (quinta-feira)**, a apice day e a apice kids funcionarão em horário especial, das **8h às 14h**.\n\nNos demais dias, o funcionamento será normal.\n\nAgradecemos a compreensão de todos e desejamos um Feliz Natal e um Ano Novo repleto de saúde, paz e momentos especiais!\n\nCom carinho,\nEquipe apice",
-      "st": "aprovado"
+      "st": "aprovado",
+      "ex": false
     },
     {
       "id": "chamados-marketing",
-      "ex": true,
-      "st": "revisao",
       "title": "Novo canal de chamados do marketing",
       "due": "2026-12-18",
       "aud": "Equipe interna",
-      "body": "Olá, equipe!\n\nA partir de agora, os pedidos para o marketing devem ser feitos pela **Agenda Marketing**, na opção **Abrir chamado**.\n\nPara abrir um chamado, clique no **+** da data desejada no calendário e conte o que você precisa: objetivo, público, formato e referências.\n\nVocê acompanha cada pedido pela própria agenda, com o status atualizado: aberto, na fila, em andamento ou fechado.\n\nFicou com alguma dúvida? Fale com a equipe de marketing.\n\nEquipe de marketing da apice"
+      "body": "Olá, equipe!\n\nA partir de agora, os pedidos para o marketing devem ser feitos pela **Agenda Marketing**, na opção **Abrir chamado**.\n\nPara abrir um chamado, clique no **+** da data desejada no calendário e conte o que você precisa: objetivo, público, formato e referências.\n\nVocê acompanha cada pedido pela própria agenda, com o status atualizado: aberto, na fila, em andamento ou fechado.\n\nFicou com alguma dúvida? Fale com a equipe de marketing.\n\nEquipe de marketing da apice",
+      "st": "revisao",
+      "ex": true
     },
     {
       "id": "janeiro-branco",
-      "ex": true,
-      "st": "rascunho",
       "title": "Janeiro Branco: cuidar da saúde mental é para todos",
       "due": "2027-01-05",
       "aud": "Público geral",
-      "body": "Janeiro Branco é um convite para olhar com atenção para a saúde mental: a nossa e a de quem está por perto.\n\nSentir tristeza, ansiedade ou cansaço em alguns momentos faz parte da vida. Quando esses sentimentos ficam intensos, duram muito tempo ou atrapalham a rotina, buscar ajuda profissional é um ato de cuidado.\n\n**Conversar sobre saúde mental, sem julgamentos, é um primeiro passo importante.**\n\nEm situações de urgência, procure o pronto-socorro mais próximo, ligue para o SAMU no **192** ou fale com o CVV pelo **188**, ligação gratuita, 24 horas por dia.\n\nEquipe apice"
+      "body": "Janeiro Branco é um convite para olhar com atenção para a saúde mental: a nossa e a de quem está por perto.\n\nSentir tristeza, ansiedade ou cansaço em alguns momentos faz parte da vida. Quando esses sentimentos ficam intensos, duram muito tempo ou atrapalham a rotina, buscar ajuda profissional é um ato de cuidado.\n\n**Conversar sobre saúde mental, sem julgamentos, é um primeiro passo importante.**\n\nEm situações de urgência, procure o pronto-socorro mais próximo, ligue para o SAMU no **192** ou fale com o CVV pelo **188**, ligação gratuita, 24 horas por dia.\n\nEquipe apice",
+      "st": "rascunho",
+      "ex": true
     },
     {
       "id": "lembrete-consulta",
-      "ex": true,
-      "st": "aprovado",
       "title": "Modelo: lembrete de consulta",
       "due": "",
       "aud": "Pacientes e familiares",
-      "body": "Olá, [nome do paciente]!\n\nLembramos que a sua consulta está marcada para **[data], às [horário]**, na unidade **[unidade]**.\n\nSe precisar remarcar, entre em contato com a unidade com antecedência. Assim, conseguimos oferecer o horário a outra pessoa.\n\nEstamos à disposição para o que precisar.\n\nEquipe apice"
+      "body": "Olá, [nome do paciente]!\n\nLembramos que a sua consulta está marcada para **[data], às [horário]**, na unidade **[unidade]**.\n\nSe precisar remarcar, entre em contato com a unidade com antecedência. Assim, conseguimos oferecer o horário a outra pessoa.\n\nEstamos à disposição para o que precisar.\n\nEquipe apice",
+      "st": "aprovado",
+      "ex": true
     }
   ],
   "destaque": "fim-de-ano"
